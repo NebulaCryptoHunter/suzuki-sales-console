@@ -8,7 +8,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-kreditwarna">
+  <link rel="stylesheet" href="css/style.css?v=20261207-kreditringkas">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -182,7 +182,6 @@
           <option value="72">72 Bulan (referensi BCA ×71)</option>
           <option value="96">96 Bulan (referensi BCA ×95)</option>
         </select>
-        <label class="check-line"><input type="checkbox" id="paket-discount" onchange="APP.showAllLeasingResult()"> Estimasikan potongan dealer jika sudah dikonfirmasi</label>
         <div id="kredit-sort-options" class="hidden" style="margin-top:0.5rem;display:flex;gap:0.5rem;">
           <button class="btn-outline btn-sm" onclick="APP.setSortMode('investasi')">Total terendah</button>
           <button class="btn-outline btn-sm" onclick="APP.setSortMode('dp')">DP terendah</button>
@@ -193,52 +192,39 @@
 
     <!-- Panel Manual -->
     <div class="tab-panel hidden" id="panel-manual">
-      <div class="card accent-green">
-        <label>Leasing</label>
-        <select id="manual-leasing-select" onchange="APP.onManualLeasingChange()">
-          <option value="">-- Pilih Leasing --</option>
-        </select>
+      <div class="card accent-green manual-quick">
+        <label for="manual-leasing-select">Leasing</label>
+        <select id="manual-leasing-select" onchange="APP.onManualLeasingChange()"></select>
         <p id="manual-no-data" class="data-note" aria-live="polite"></p>
         <div id="manual-unit-section" class="hidden">
-          <label>Kategori</label>
-          <select id="manual-cat" onchange="APP.loadManualModels()">
-            <option value="">-- Pilih Kategori --</option>
-          </select>
-          <label>Model</label>
-          <select id="manual-model" onchange="APP.loadManualTypes()" disabled>
-            <option value="">-- Pilih Model --</option>
-          </select>
-          <label>Tipe</label>
-          <select id="manual-type" onchange="APP.onManualTypeChange()" disabled>
-            <option value="">-- Pilih Type --</option>
-          </select>
-          <div id="manual-nik-selector" class="hidden">
-            <label>NIK</label>
-            <select id="manual-nik-dropdown" onchange="APP.manualContextChanged()" disabled></select>
-          </div>
-          <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.manualContextChanged()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
-          <p class="data-note">DP Bayar = TDP acuan dari tabel dikurangi potongan yang sudah dikonfirmasi dan belum masuk paket.</p>
-          <label>Tenor</label>
-          <select id="manual-tenor" onchange="APP.manualContextChanged()">
-            <option value="">-- Pilih Tenor --</option>
-            <option value="12">12 Bulan</option>
-            <option value="24">24 Bulan</option>
-            <option value="36">36 Bulan</option>
-            <option value="48">48 Bulan</option>
-            <option value="60" selected>60 Bulan</option>
-          <option value="72">72 Bulan (referensi BCA ×71)</option>
-          <option value="96">96 Bulan (referensi BCA ×95)</option>
-          </select>
-          <div class="manual-dp-box hidden" id="manual-dp-box">
-            <label for="manual-dp">Masukkan DP Bayar (Rp)</label>
-            <input type="text" id="manual-dp" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Contoh: 30.000.000" aria-describedby="manual-dp-min" oninput="APP.onManualAmount(this, true)">
-            <p id="manual-dp-min" class="data-note" aria-live="polite"></p>
-            <div id="manual-confirmed-box" class="hidden">
-              <label for="manual-confirmed-cicilan">Cicilan baru dari leasing (Rp/bulan)</label>
-              <input type="text" id="manual-confirmed-cicilan" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Opsional, menggantikan estimasi" oninput="APP.onManualAmount(this, false)">
+          <div class="manual-fields">
+            <div class="manual-field-wide">
+              <label for="manual-model">Model</label>
+              <select id="manual-model" onchange="APP.loadManualTypes()"></select>
+            </div>
+            <div class="manual-field-wide">
+              <label for="manual-type">Tipe</label>
+              <select id="manual-type" onchange="APP.onManualTypeChange()" disabled></select>
+            </div>
+            <div id="manual-nik-selector" class="hidden">
+              <label for="manual-nik-dropdown">NIK</label>
+              <select id="manual-nik-dropdown" onchange="APP.hitungManualPerLeasing()" disabled></select>
+            </div>
+            <div>
+              <label for="manual-tenor">Tenor</label>
+              <select id="manual-tenor" onchange="APP.hitungManualPerLeasing()">
+                <option value="12">12 bulan</option><option value="24">24 bulan</option>
+                <option value="36" selected>36 bulan</option><option value="48">48 bulan</option>
+                <option value="60">60 bulan</option><option value="72">72 bulan</option><option value="96">96 bulan</option>
+              </select>
             </div>
           </div>
-          <div id="manual-result" style="margin-top:0.5rem;"></div>
+          <div class="manual-dp-box hidden" id="manual-dp-box">
+            <label for="manual-dp">DP Bayar konsumen (Rp)</label>
+            <input type="text" id="manual-dp" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Contoh: 100.000.000" aria-describedby="manual-dp-min" oninput="APP.onManualAmount(this)">
+            <p id="manual-dp-min" class="data-note" aria-live="polite"></p>
+          </div>
+          <div id="manual-result"></div>
         </div>
       </div>
     </div>
@@ -292,6 +278,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-kreditwarna"></script>
+  <script src="js/app.js?v=20261207-kreditringkas"></script>
 </body>
 </html>

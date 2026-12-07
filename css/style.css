@@ -880,3 +880,37 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
 .manual-dp-summary .detail-row[data-tone="tdp"]{border:1px solid #d4c6f0;background:#eee7fc;color:#482d79}
 .manual-dp-summary .detail-row[data-tone]{margin:.28rem 0;border-radius:.5rem;padding:.34rem .46rem;gap:.45rem}
 .manual-dp-summary .detail-row[data-tone] strong{min-width:0;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Compact mobile-first manual calculator: result first, technical detail collapsed. */
+.manual-quick #manual-no-data:empty{display:none}
+.manual-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.55rem;row-gap:0}
+.manual-field-wide{grid-column:1 / -1}
+.manual-quick select,.manual-quick input{width:100%;min-width:0}
+.manual-quick #manual-dp-min{font-size:.76rem}
+.manual-simple-result{margin-top:.7rem}
+.manual-key-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.4rem 0}
+.manual-key-metrics div{padding:.4rem .47rem;border:1px solid;border-radius:.54rem;min-width:0}
+.manual-key-metrics div strong{font-size:clamp(.76rem,3.6vw,.98rem);overflow-wrap:anywhere}
+.manual-key-metrics [data-tone="dp"]{background:#deedff;border-color:#bad7fa;color:#123e76}
+
+.manual-extra summary{font-size:.83rem;font-weight:700;color:#12548a;cursor:pointer;padding:.42rem 0}
+.manual-extra>.quote-card{margin-top:.4rem}
+
+/* A sales-ready result sheet. Only customer DP and installments get colored emphasis. */
+.manual-simple-result{border:1px solid #d9e5ef;background:#fff;border-radius:.75rem;padding:.59rem .64rem}
+.manual-result-kicker{margin:0 0 .28rem;font-size:.64rem;font-weight:750;letter-spacing:.045em;color:#44617a}
+.manual-sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.35rem;margin:0 0 .34rem}
+.manual-sheet-head span{font-size:.68rem;color:#48647d}
+.manual-sheet-head h3{margin:.06rem 0 0;font-size:.97rem;line-height:1.15;color:#153653}
+.manual-meta{white-space:nowrap}
+.manual-money-lines{border-top:1px solid #e7edf3;padding:.19rem 0}
+.manual-simple-result .detail-row{font-size:.79rem;line-height:1.25;padding:.2rem 0;gap:.35rem}
+.manual-simple-result .detail-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.manual-key-metrics [data-tone="installment"]{background:#dcf5e9;border-color:#adddce;color:#104b37}
+.manual-key-metrics div{padding:.47rem .52rem}
+.manual-key-metrics div strong{display:block;font-size:clamp(.86rem,3.9vw,1.13rem);line-height:1.25}
+.manual-key-metrics small{display:block;font-size:.67rem;line-height:1.17}
+.manual-total-line,.quote-card .payment-total{border:0;border-top:1px solid #e1e9f0;border-radius:0;background:none;color:#243d55;padding:.17rem 0 0}
+.manual-extra{border-top:1px solid #e7edf3;margin-top:.29rem}
+.manual-extra summary{padding:.34rem 0 .12rem}
+@media(max-width:355px){.manual-sheet-head{flex-wrap:wrap}}
