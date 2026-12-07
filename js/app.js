@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-dec2';
+const VERSION = '20261207-dec3';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -99,7 +99,7 @@ const APP = {
 
   async loadAllData() {
     const [pricelist, packages, sufiSubsidi] = await Promise.all([
-      loadJSON('pricelist.json'), loadJSON('leasing-desember-2026.json'), loadJSON('sufi-subsidi.json')
+      loadJSON('pricelist.json'), loadJSON('leasing-desember-2026.json'), loadJSON('sufi-potongan-dp.json')
     ]);
     if (pricelist.period !== PERIOD || !Array.isArray(packages)) throw new Error('Versi data tidak cocok. Muat ulang halaman.');
     this.data = { pricelist, packages, sufiSubsidi };
@@ -628,7 +628,7 @@ const APP = {
     wrap.classList.toggle('hidden',!amount);
     box.disabled = !amount;
     if (!amount) box.checked=false;
-    else $(prefix + '-subsidy-label').textContent = 'Subsidi DP SUFI ' + this.fRupiah(amount);
+    else $(prefix + '-subsidy-label').textContent = 'Potongan DP SUFI ' + this.fRupiah(amount);
     return box.checked && !box.disabled;
   },
   creditCard(p, pd, nik, opt = {}) {
@@ -648,13 +648,13 @@ const APP = {
         <div class="credit-metric"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div>
         <div class="credit-metric"><span>${p.angsuranAkhir ? 'Angsuran 1–11' : 'Cicilan / bulan'}</span><strong>${this.fRupiah(p.angsuran)}</strong></div>
       </div>`
-      + (eligible ? `<p class="sufi-note">${sub ? 'Subsidi DP diterapkan: −' : 'Subsidi DP SUFI: '}${this.fRupiah(eligible)} <span>• SKPK dan faktur Desember 2026</span></p>` : '')
+      + (eligible ? `<p class="sufi-note">${sub ? 'Potongan DP diterapkan: −' : 'Potongan DP SUFI: '}${this.fRupiah(eligible)} <span>• SKPK dan faktur Desember 2026</span></p>` : '')
       + `<div class="payment-total">${this.creditLine('Total pembayaran',this.fRupiah(c?.total))}</div>
       <details class="payment-details"><summary>Rincian perhitungan</summary>`
       + this.creditLine('OTR Desember',this.fRupiah(pd.otr))
       + this.creditLine('Bayar pertama dari tabel',this.fRupiah(p.tdp))
       + (d ? this.creditLine('Potongan dealer','−' + this.fRupiah(d)) : '')
-      + (sub ? this.creditLine('Subsidi DP SUFI','−' + this.fRupiah(sub)) : '')
+      + (sub ? this.creditLine('Potongan DP SUFI','−' + this.fRupiah(sub)) : '')
       + (opt.discount && conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')
       + (p.angsuranAkhir ? this.creditLine('Angsuran ke-12',this.fRupiah(p.angsuranAkhir)) : '')
       + this.creditLine('Angsuran setelah bayar pertama', p.skema === 'BELUM DIKONFIRMASI'
