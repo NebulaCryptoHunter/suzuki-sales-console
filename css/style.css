@@ -1070,3 +1070,7 @@ body:has(.container[data-page="dashboard"]) #footer-stock-info{margin-inline:aut
  .container[data-page="dashboard"] .sales-tile-icon{width:22px;height:22px}
  .container[data-page="dashboard"] .model-chips button{min-height:30px}
 }
+
+/* Keep the credit and footer immediately after short screens, not at the viewport edge. */
+.container:is([data-page="pricelist"],[data-page="kredit"],[data-page="stock"],[data-page="setting"]){flex:0 0 auto}
+body:has(.container:is([data-page="pricelist"],[data-page="kredit"],[data-page="stock"],[data-page="setting"])) .footer{position:static;min-height:0;gap:.28rem;padding:.4rem max(.72rem,calc((100% - 856px)/2));padding-bottom:max(.4rem,env(safe-area-inset-bottom))}

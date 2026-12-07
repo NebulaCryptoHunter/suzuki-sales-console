@@ -84,9 +84,9 @@ function manualLeaseTdp(dp, deductions) {
 }
 const PAGE_HEADERS = {
   dashboard: { icon:'🏠', title:'Suzuki Sales Console', subtitle:'Internal Dealer Application - SIT Semarang' },
-  pricelist: { icon:'📋', title:'Pricelist', subtitle:'OTR dan promo 5–31 Desember 2026' },
+  pricelist: { icon:'📋', title:'Daftar Harga', subtitle:'OTR dan promo Desember 2026' },
   kredit:   { icon:'💳', title:'Simulasi Kredit', subtitle:'Perbandingan & Kalkulator' },
-  stock:    { icon:'📦', title:'Stock Unit', subtitle:'Cek Ketersediaan Unit' },
+  stock:    { icon:'📦', title:'Stok Unit', subtitle:'Periksa daftar stok' },
   setting:  { icon:'⚙️', title:'Pengaturan', subtitle:'Informasi aplikasi' }
 };
 
