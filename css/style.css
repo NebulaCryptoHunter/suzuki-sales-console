@@ -864,3 +864,19 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
 .manual-dp-summary .data-note{margin:.25rem 0}
 .manual-dp-warning{background:#fff8ed;border-left-color:#b44f12;color:#79340d}
 .manual-ref-title{font-size:.85rem;margin:.63rem 0 .2rem;color:#254662}
+
+/* Distinct credit colors, shared across comparison and manual results. */
+.quote-card[data-lender]{--lender:#25669a;--lender-pale:#e9f2ff;border-left:4px solid var(--lender)}
+.quote-card[data-lender="SUFI"]{--lender:#157456;--lender-pale:#e5f7ee}
+.quote-card[data-lender="BRI"]{--lender:#205bb0;--lender-pale:#e8f0ff}
+.quote-card[data-lender="ADIRA"]{--lender:#a34b09;--lender-pale:#fff0df}
+.quote-card[data-lender="BCA"]{--lender:#6743a2;--lender-pale:#f1eaff}
+.quote-card[data-lender] .quote-intro .quote-kicker{background:var(--lender-pale);color:var(--lender);padding:.27rem .48rem;border-radius:.39rem}
+.quote-card[data-lender] .quote-intro .quote-chip{background:var(--lender-pale);color:var(--lender)}
+.credit-metric.credit-metric--dp,.manual-dp-summary .detail-row[data-tone="dp"]{border:1px solid #bad7fa;background:#deedff;color:#123e76}
+.credit-metric.credit-metric--installment,.manual-dp-summary .detail-row[data-tone="installment"]{border:1px solid #adddce;background:#dcf5e9;color:#104b37}
+.credit-metric.credit-metric--dp span,.credit-metric.credit-metric--installment span{color:inherit}
+.payment-total,.manual-dp-summary .detail-row[data-tone="total"]{border:1px solid #f0d18e;background:#fff1cc;color:#603903;border-radius:.52rem;padding:.22rem .49rem}
+.manual-dp-summary .detail-row[data-tone="tdp"]{border:1px solid #d4c6f0;background:#eee7fc;color:#482d79}
+.manual-dp-summary .detail-row[data-tone]{margin:.28rem 0;border-radius:.5rem;padding:.34rem .46rem;gap:.45rem}
+.manual-dp-summary .detail-row[data-tone] strong{min-width:0;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}

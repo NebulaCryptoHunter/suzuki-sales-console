@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-manual4';
+const VERSION = '20261207-kreditwarna';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -679,7 +679,7 @@ const APP = {
     const s = $('kredit-sort-options'); if (s) s.classList.add('hidden');
   },
   loadKreditModelsPaket() {
-    $('kredit-result')?.classList.add('hidden'); this.refreshSufiControl('paket',[]); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
+    $('kredit-result')?.classList.add('hidden'); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
     const cat = $('kredit-cat-paket')?.value;
     const s = $('kredit-model-paket'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -689,7 +689,7 @@ const APP = {
     const t = $('kredit-type-paket'); if (t) { t.disabled = true; t.innerHTML = '<option value="">-- Pilih Type --</option>'; }
   },
   loadKreditTypesPaket() {
-    $('kredit-result')?.classList.add('hidden'); this.refreshSufiControl('paket',[]); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
+    $('kredit-result')?.classList.add('hidden'); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
     const model = $('kredit-model-paket')?.value;
     const s = $('kredit-type-paket'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -701,7 +701,6 @@ const APP = {
   onKreditTypeChangePaket() {
     const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
     if (!model || !type) { $('kredit-result')?.classList.add('hidden'); return; }
-    this.refreshSufiControl('paket',[]);
     this.updateNIKDropdown('kredit-nik-dropdown-paket', model, type);
     const ns = $('kredit-nik-selector-paket'), nd = $('kredit-nik-dropdown-paket');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
@@ -711,8 +710,8 @@ const APP = {
     this.showAllLeasingResult(); // ✅ perbaikan poin 1
   },
   setSortMode(mode) { this.state.kreditSortMode = mode; this.showAllLeasingResult(); },
-  creditLine(label, val) {
-    return `<div class="detail-row"><span>${label}</span><strong>${val}</strong></div>`;
+  creditLine(label, val, tone = "") {
+    return `<div class="detail-row"${tone ? ` data-tone="${tone}"` : ""}><span>${label}</span><strong>${val}</strong></div>`;
   },
   promoActive() {
     const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -722,22 +721,11 @@ const APP = {
     return p?.leasing === 'SUFI' && this.promoActive()
       ? this.data.sufiSubsidi[p.model + '|' + p.type] || 0 : 0;
   },
-  refreshSufiControl(prefix, pk) {
-    const wrap = $(prefix + '-subsidy-wrap'), box = $(prefix + '-subsidy');
-    if (!wrap || !box) return false;
-    const amount = pk.map(p=>this.sufiAmount(p)).find(v=>v > 0);
-    wrap.classList.toggle('hidden',!amount);
-    box.disabled = !amount;
-    if (!amount) box.checked=false;
-    else $(prefix + '-subsidy-label').textContent = 'Potongan DP SUFI ' + this.fRupiah(amount);
-    return box.checked && !box.disabled;
-  },
   creditCard(p, pd, nik, opt = {}) {
     const conditions = this.promoActive();
     const source = p.periode === 'Brosur tanpa tanggal' ? 'Referensi brosur SUFI' : 'Referensi ' + p.periode;
     const d = conditions && opt.discount ? pd[nik]?.total_discount : 0;
-    const eligible = this.sufiAmount(p);
-    const sub = opt.subsidy ? eligible : 0;
+    const sub = this.sufiAmount(p);
     const c = calcCredit(p,d || 0,sub);
     const scheme = p.skema === 'FIFTY' ? 'ADDB' : p.skema === 'BELUM DIKONFIRMASI' ? 'Skema belum dikonfirmasi' : p.skema;
     const first = p.skema === 'ADDM' ? 'Angsuran pertama sudah termasuk dalam TDP.'
@@ -745,15 +733,15 @@ const APP = {
       : 'Tabel tidak menjelaskan apakah angsuran pertama termasuk TDP.';
 
     return {
-      c, deductions:{dealer:d||0,sufi:sub}, html: `<section class="leasing-card quote-card">
+      c, deductions:{dealer:d||0,sufi:sub}, html: `<section class="leasing-card quote-card" data-lender="${p.leasing}">
       <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
       <h3 class="quote-title">${p.program}</h3>
       <p class="quote-source">${source} <span aria-hidden="true">·</span> ${scheme}</p>
       <div class="credit-metrics">
-        <div class="credit-metric"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div>
-        <div class="credit-metric"><span>${p.angsuranAkhir ? 'Angsuran 1–11' : 'Cicilan / bulan'}</span><strong>${this.fRupiah(p.angsuran)}</strong></div>
+        <div class="credit-metric credit-metric--dp"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div>
+        <div class="credit-metric credit-metric--installment"><span>${p.angsuranAkhir ? 'Angsuran 1–11' : 'Cicilan / bulan'}</span><strong>${this.fRupiah(p.angsuran)}</strong></div>
       </div>`
-      + (eligible ? `<p class="sufi-note">${sub ? 'Potongan DP diterapkan: −' : 'Potongan DP SUFI: '}${this.fRupiah(eligible)} <span>• SKPK dan faktur Desember 2026</span></p>` : '')
+      + (sub ? `<p class="sufi-note">Potongan DP SUFI otomatis: −${this.fRupiah(sub)} <span>• SKPK dan faktur Desember 2026</span></p>` : '')
       + `<div class="payment-total">${this.creditLine('Total pembayaran',this.fRupiah(c?.total))}</div>
       <details class="payment-details"><summary>Rincian perhitungan</summary>`
       + this.creditLine('OTR Desember',this.fRupiah(pd.otr))
@@ -776,13 +764,13 @@ const APP = {
     const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
     const tenor = Number($('kredit-tenor-paket')?.value), nik = $('kredit-nik-dropdown-paket')?.value;
     const pd = this.db.priceIndex[model + '|' + type];
-    c.classList.toggle('hidden',!pd || !tenor);if (!pd || !tenor) { c.innerHTML=''; this.refreshSufiControl('paket',[]); return; }
-    const subsidy = this.refreshSufiControl('paket',this.db.leasingIndex[['SUFI',model,type,tenor].join('|')]||[]);
+    c.classList.toggle('hidden',!pd || !tenor);if (!pd || !tenor) { c.innerHTML=''; return; }
+
     const cards=[], empty=[];
     for (const l of ALL_LEASINGS) {
       const pk = this.db.leasingIndex[[l,model,type,tenor].join('|')] || [];
       if (!pk.length) empty.push(`<div class="availability"><strong>${l}</strong><span>Belum tersedia</span></div>`);
-      for (const p of pk) cards.push(this.creditCard(p,pd,nik,{discount:$('paket-discount')?.checked,subsidy}));
+      for (const p of pk) cards.push(this.creditCard(p,pd,nik,{discount:$('paket-discount')?.checked}));
     }
     const metric=this.state.kreditSortMode==='dp' ? 'dp' : 'total';
     cards.sort((a,b)=>(a.c?.[metric] ?? Infinity) - (b.c?.[metric] ?? Infinity));
@@ -807,13 +795,12 @@ const APP = {
     const available = this.data.packages.some(p=>p.leasing===l);
     $('manual-unit-section')?.classList.toggle('hidden',!available);
     $('manual-no-data').textContent = l && !available ? l+' · Belum tersedia' : '';
-    this.refreshSufiControl('manual',[]);
-    if ($('manual-subsidy')) $('manual-subsidy').checked=false;
+
     this.hitungManualPerLeasing();
   },
   loadManualModels() {
     this.resetManualQuote();
-    $('manual-result').innerHTML=''; this.refreshSufiControl('manual',[]); $('manual-nik-selector')?.classList.add('hidden');
+    $('manual-result').innerHTML=''; $('manual-nik-selector')?.classList.add('hidden');
     const cat = $('manual-cat')?.value;
     const s = $('manual-model'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -824,7 +811,7 @@ const APP = {
   },
   loadManualTypes() {
     this.resetManualQuote();
-    $('manual-result').innerHTML=''; this.refreshSufiControl('manual',[]); $('manual-nik-selector')?.classList.add('hidden');
+    $('manual-result').innerHTML=''; $('manual-nik-selector')?.classList.add('hidden');
     const model = $('manual-model')?.value;
     const s = $('manual-type'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -836,7 +823,6 @@ const APP = {
     this.resetManualQuote();
     const model = $('manual-model')?.value, type = $('manual-type')?.value;
     if (!model || !type) { $('manual-result').innerHTML=''; return; }
-    this.refreshSufiControl('manual',[]);
     this.updateNIKDropdown('manual-nik-dropdown', model, type);
     const ns = $('manual-nik-selector'), nd = $('manual-nik-dropdown');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
@@ -861,10 +847,10 @@ const APP = {
     const t=Number($('manual-tenor')?.value), nik=$('manual-nik-dropdown')?.value;
     const pd=this.db.priceIndex[model+'|'+type];
     verify.classList.add('hidden');
-    if (!leasing || !pd || !t) {r.innerHTML='';box.classList.add('hidden');this.refreshSufiControl('manual',[]);return;}
+    if (!leasing || !pd || !t) {r.innerHTML='';box.classList.add('hidden');return;}
     const pk=this.db.leasingIndex[[leasing,model,type,t].join('|')]||[];
-    const subsidy=this.refreshSufiControl('manual',pk),discount=$('manual-discount')?.checked;
-    const cards=pk.map(p=>({...this.creditCard(p,pd,nik,{discount,subsidy}),p}));
+    const discount=$('manual-discount')?.checked;
+    const cards=pk.map(p=>({...this.creditCard(p,pd,nik,{discount}),p}));
     const raw=$('manual-dp')?.value;
     const dp=raw ? this.parseRupiahInput(raw) : null;
     const monthly=this.parseRupiahInput($('manual-confirmed-cicilan')?.value);
@@ -879,10 +865,10 @@ const APP = {
     const tdpLines=card=>{
       const {dealer,sufi}=card.deductions;
       const tdp=manualLeaseTdp(dp,card.deductions);
-      return this.creditLine('DP Bayar yang dimasukkan',this.fRupiah(dp))
+      return this.creditLine('DP Bayar yang dimasukkan',this.fRupiah(dp),'dp')
         +(dealer ? this.creditLine('Diskon + cashback','+'+this.fRupiah(dealer)) : '')
         +(sufi ? this.creditLine('Potongan DP SUFI','+'+this.fRupiah(sufi)) : '')
-        +this.creditLine('TDP leasing (hasil hitung)',this.fRupiah(tdp))
+        +this.creditLine('TDP leasing (hasil hitung)',this.fRupiah(tdp),'tdp')
         +'<p class="data-note">TDP leasing bukan tambahan yang dibayar konsumen.</p>';
     };
     if (plan.state==='exact') {
@@ -892,9 +878,9 @@ const APP = {
     verify.classList.toggle('hidden',!plan.canUseMonthly);
     let outcome='';
     if (plan.kind==='balloon') {
-      outcome=this.creditLine('Angsuran 1–'+plan.regularCount+' (tetap sesuai tabel)',this.fRupiah(plan.monthly)+'/bulan')
-        +this.creditLine('Estimasi angsuran ke-12',this.fRupiah(plan.final))
-        +this.creditLine('Total pembayaran (estimasi)',this.fRupiah(plan.total))
+      outcome=this.creditLine('Angsuran 1–'+plan.regularCount+' (tetap sesuai tabel)',this.fRupiah(plan.monthly)+'/bulan','installment')
+        +this.creditLine('Estimasi angsuran ke-12',this.fRupiah(plan.final),'installment')
+        +this.creditLine('Total pembayaran (estimasi)',this.fRupiah(plan.total),'total')
         +'<p class="data-note">Adira Fifty Deal 0%: tambahan TDP mengurangi angsuran ke-12, dengan asumsi biaya tetap. Simulasi, bukan penawaran leasing.</p>';
     } else if (plan.monthly!=null) {
       outcome=this.creditLine(plan.confirmed?'Cicilan yang dimasukkan':'Estimasi angsuran',this.fRupiah(plan.monthly)+'/bulan');
@@ -904,7 +890,7 @@ const APP = {
           +'<p class="data-note">Tabel BCA tidak menjelaskan apakah angsuran pertama masuk TDP; angka bulanan hanya simulasi.</p>';
       } else if(plan.total!=null){
         outcome+=this.creditLine('Jumlah angsuran di luar TDP','× '+plan.ref.p.jumlahAngsuran)
-          +this.creditLine(plan.confirmed?'Total dari cicilan yang dimasukkan':'Total pembayaran (estimasi)',this.fRupiah(plan.total));
+          +this.creditLine(plan.confirmed?'Total dari cicilan yang dimasukkan':'Total pembayaran (estimasi)',this.fRupiah(plan.total),'total');
       }
       if(!plan.confirmed) outcome+='<p class="data-note">'+plan.method+' • leasing, tipe, dan tenor sama. Simulasi, bukan penawaran leasing.</p>'
         +'<details class="payment-details"><summary>Lihat rumus estimasi</summary><p class="data-note">Angsuran tabel × (OTR − TDP hasil hitung) ÷ (OTR − TDP tabel). Selisih OTR dan TDP hanya dasar estimasi, bukan pokok kredit terverifikasi.</p></details>';

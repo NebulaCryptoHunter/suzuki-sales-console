@@ -8,7 +8,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-manualdp">
+  <link rel="stylesheet" href="css/style.css?v=20261207-kreditwarna">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -183,7 +183,6 @@
           <option value="96">96 Bulan (referensi BCA ×95)</option>
         </select>
         <label class="check-line"><input type="checkbox" id="paket-discount" onchange="APP.showAllLeasingResult()"> Estimasikan potongan dealer jika sudah dikonfirmasi</label>
-        <label id="paket-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="paket-subsidy" onchange="APP.showAllLeasingResult()"><span><strong id="paket-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; potongan belum masuk paket.</small></span></label>
         <div id="kredit-sort-options" class="hidden" style="margin-top:0.5rem;display:flex;gap:0.5rem;">
           <button class="btn-outline btn-sm" onclick="APP.setSortMode('investasi')">Total terendah</button>
           <button class="btn-outline btn-sm" onclick="APP.setSortMode('dp')">DP terendah</button>
@@ -218,7 +217,6 @@
             <select id="manual-nik-dropdown" onchange="APP.manualContextChanged()" disabled></select>
           </div>
           <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.manualContextChanged()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
-          <label id="manual-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.manualContextChanged()"><span><strong id="manual-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; potongan belum masuk paket.</small></span></label>
           <p class="data-note">DP Bayar = TDP acuan dari tabel dikurangi potongan yang sudah dikonfirmasi dan belum masuk paket.</p>
           <label>Tenor</label>
           <select id="manual-tenor" onchange="APP.manualContextChanged()">
@@ -294,6 +292,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-manual4"></script>
+  <script src="js/app.js?v=20261207-kreditwarna"></script>
 </body>
 </html>
