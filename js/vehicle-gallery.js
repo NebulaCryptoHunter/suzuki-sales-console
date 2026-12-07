@@ -15,78 +15,62 @@
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const main=document.getElementById('main-container');
  if(!main)return;
- let current=null,dispose=()=>{};
- function init() {
+ let current=null, timer=0, generation=0;
+ function resetTimer() {
+  clearTimeout(timer);
+  return ++generation;
+ }
+ function refresh() {
   const root=main.querySelector('[data-vehicle-gallery]');
   if(root===current)return;
-  dispose(); current=root;
+  resetTimer();
+  current=root;
   if(!root)return;
-  const image=root.querySelector('figure img'), caption=root.querySelector('figcaption');
-  const controls=root.querySelector('.sales-gallery-controls'), toggle=controls.querySelector('[data-gallery="play"]');
-  const status=root.querySelector('.sales-gallery-announcement');
-  let index=0, pending=0, timer=0, paused=reduced.matches, hover=false, alive=true;
-  const cached=new Map();
-  const fetchImage=(n)=>{
-   if(!cached.has(n)){
-    cached.set(n,new Promise((resolve,reject)=>{
-     const img=new Image();
-     img.onload=()=>resolve(img);
-     img.onerror=()=>{cached.delete(n);reject(new Error('Image unavailable'));};
-     img.src=models[n][1];
-    }));
-   }
-   return cached.get(n);
-  };
-  const mod=n=>(n+models.length)%models.length;
-  const schedule=()=>{
-   clearTimeout(timer);
-   if(alive&&!paused&&!hover&&!document.hidden)timer=setTimeout(()=>advance(1,false),4500);
-  };
-  const updateButton=()=>{
-   toggle.setAttribute('aria-label',paused?'Putar pergantian foto':'Jeda pergantian foto');
-   toggle.firstElementChild.textContent=paused?'▷':'Ⅱ';
-  };
-  const advance=async(step,manual)=>{
-   clearTimeout(timer);
-   const request=++pending;
-   for(let n=1;n<models.length;n++){
-    const next=mod(index+step*n);
+  index=0;
+  prepareNext();
+  schedule();
+ }
+ let index=0;
+ const stored=new Map();
+ const nextIndex=(from)=> (from+1)%models.length;
+ function getImage(n) {
+  if(!stored.has(n)) {
+   stored.set(n,new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error('Image unavailable'));
+    image.src=models[n][1];
+   }).catch(err=>{stored.delete(n);throw err;}));
+  }
+  return stored.get(n);
+ }
+ const canRotate=()=>!!current&&!document.hidden&&!reduced.matches;
+ function prepareNext(){if(canRotate())getImage(nextIndex(index)).catch(()=>{});}
+ function schedule(){
+  const ticket=resetTimer();
+  if(!canRotate())return;
+  timer=setTimeout(async()=>{
+   const root=current;
+   for(let attempt=1;attempt<models.length;attempt++){
+    const n=(index+attempt)%models.length;
     try{
-     const img=await fetchImage(next);
-     if(!alive||request!==pending)return;
-     index=next;image.src=models[index][1];image.alt='Suzuki '+models[index][0];
-     image.width=img.naturalWidth;image.height=img.naturalHeight;
-     caption.textContent=models[index][0];
-     if(manual)status.textContent=models[index][0]+', foto '+(index+1)+' dari '+models.length;
-     if(!paused)fetchImage(mod(index+1)).catch(()=>{});
-     break;
+     await getImage(n);
+     if(ticket!==generation||root!==current||!canRotate())return;
+     const [name,src]=models[n], img=root.querySelector('img');
+     img.src=src; img.alt='Suzuki '+name;
+     root.querySelector('figcaption').textContent=name;
+     index=n;
+     prepareNext();break;
     }catch{
-     if(!alive||request!==pending)return;
+     if(ticket!==generation||root!==current||!canRotate())return;
     }
    }
    schedule();
-  };
-  const pause=()=>{paused=true;pending++;updateButton();schedule();};
-  const visibility=()=>{if(document.hidden)pending++;schedule();};
-  const motion=()=>{if(reduced.matches)pause();};
-  root.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;schedule();}});
-  root.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=false;schedule();}});
-  controls.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&e.target!==toggle)pause();});
-  controls.addEventListener('click',e=>{
-   const key=e.target.closest('[data-gallery]')?.dataset.gallery;
-   if(key==='play'){
-    paused=!paused;
-    if(paused)pending++;
-    updateButton();schedule();
-   }
-   if(key==='previous'||key==='next') {pause();advance(key==='next'?1:-1,true);}
-  });
-  document.addEventListener('visibilitychange',visibility);reduced.addEventListener('change',motion);
-  dispose=()=>{alive=false;pending++;clearTimeout(timer);document.removeEventListener('visibilitychange',visibility);reduced.removeEventListener('change',motion);};
-  controls.hidden=false;updateButton();
-  if(!paused)fetchImage(1).catch(()=>{});
-  schedule();
+  },4500);
  }
- new MutationObserver(init).observe(main,{childList:true});
- init();
+ const resume=()=>{prepareNext();schedule();};
+ document.addEventListener('visibilitychange',resume);
+ reduced.addEventListener('change',resume);
+ new MutationObserver(refresh).observe(main,{childList:true});
+ refresh();
 })();

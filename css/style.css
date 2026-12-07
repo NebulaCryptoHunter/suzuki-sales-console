@@ -1097,25 +1097,17 @@ body:has(.container:is([data-page="pricelist"],[data-page="kredit"],[data-page="
 .sales-brand .sales-suzuki-mark img{display:block;width:100%;height:auto;max-width:100%;border-radius:0;object-fit:contain}
 @media(max-width:355px){.sales-brand{gap:.42rem}.sales-suzuki-mark{width:77px;padding:.26rem .32rem}.sales-brand-copy small{font-size:.68rem}}
 
-/* A compact product gallery on the dashboard; other menus are untouched. */
-.sales-vehicle.sales-gallery{max-width:none;width:clamp(110px,46%,335px)}
-.sales-gallery-slide{margin:0;display:grid;justify-items:center;align-items:center;gap:0}
-.sales-gallery .sales-gallery-slide img{display:block;width:100%;height:clamp(71px,22vw,169px);object-fit:contain}
-.sales-gallery .sales-gallery-slide figcaption{position:static;margin:0;color:#e0f1ff;font-size:.61rem;line-height:1.15;text-align:center;letter-spacing:.11em;padding:0}
-.sales-gallery-controls{display:flex;justify-content:center;align-items:center;gap:.22rem;margin-top:.17rem}
-.sales-gallery-controls[hidden]{display:none}
-.sales-gallery-controls button{min-width:27px;height:25px;padding:0 .18rem;display:grid;place-items:center;line-height:1;border:1px solid #6084a8;border-radius:6px;background:#0b2445;color:#e4f1ff;font:bold .94rem/1 system-ui;cursor:pointer;pointer-events:auto}
-.sales-gallery-controls button:hover{background:#1e4975}
-.sales-gallery-controls button:focus-visible{outline:2px solid #d8eeff;outline-offset:2px}
-.sales-gallery-announcement{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:540px){
- .sales-gallery .sales-gallery-slide figcaption{font-size:.53rem;letter-spacing:.09em}
- .sales-gallery-controls button{height:24px;min-width:25px}
-}
+/* Consistent photo area and dashboard-only typography. */
+@font-face{font-family:Manrope;src:url("/fonts/manrope-latin.woff2") format("woff2");font-style:normal;font-weight:400 800;font-display:swap}
+body:has(.container[data-page="dashboard"]) .sales-brand,.container[data-page="dashboard"]{font-family:Manrope,system-ui,-apple-system,sans-serif}
+.sales-vehicle[data-vehicle-gallery] img{aspect-ratio:960/641;object-fit:contain}
+.sales-vehicle[data-vehicle-gallery] figcaption{text-transform:uppercase}
+.container[data-page="dashboard"] .sales-hero h1{font-weight:800;letter-spacing:-.047em}
+.container[data-page="dashboard"] .sales-hero p{font-weight:530}
+.container[data-page="dashboard"] .sales-shortcuts h2,.container[data-page="dashboard"] .sales-tile strong{font-weight:800}
+.container[data-page="dashboard"] .sales-tile small{font-weight:530}
+.container[data-page="dashboard"] .model-chips button{font-family:inherit}
 @media(max-width:355px){
- .sales-vehicle.sales-gallery{width:43%}
- .sales-gallery .sales-gallery-slide img{height:68px}
+ .container[data-page="dashboard"] .sales-hero h1{font-size:1.16rem}
+ .container[data-page="dashboard"] .sales-tile strong{font-size:.86rem}
 }
-
-.sales-hero:has(.sales-gallery) .sales-hero-copy{max-width:52%}
-@media(max-width:355px){.sales-hero:has(.sales-gallery) .sales-hero-copy{max-width:54%}}
