@@ -1,50 +1,51 @@
 {
+  "period": "5–31 Desember 2026",
   "regular": [
     {
       "model": "New Carry PU",
       "type": [
         {
           "name": "FD",
-          "otr": 187000000,
+          "otr": 188700000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 153500000
+            "nett": 155200000
           }
         },
         {
           "name": "WD",
-          "otr": 188100000,
+          "otr": 189800000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 154600000
+            "nett": 156300000
           }
         },
         {
           "name": "FD AC PS",
-          "otr": 195300000,
+          "otr": 197000000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 161800000
+            "nett": 163500000
           }
         },
         {
           "name": "WD AC PS",
-          "otr": 196200000,
+          "otr": 197900000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 162700000
+            "nett": 164400000
           }
         }
       ]
@@ -54,57 +55,57 @@
       "type": [
         {
           "name": "GE3 PS DEL VAN (Blind Van)",
-          "otr": 193500000,
+          "otr": 195700000,
           "nik25": null,
           "nik26": {
             "discount": 9000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 9000000,
-            "nett": 184500000
+            "nett": 186700000
           }
         },
         {
           "name": "GA",
-          "otr": 236500000,
+          "otr": 238500000,
           "nik25": null,
           "nik26": {
             "discount": 9000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 9000000,
-            "nett": 227500000
+            "nett": 229500000
           }
         },
         {
           "name": "GL ARENA M/T",
-          "otr": 245000000,
+          "otr": 247000000,
           "nik25": null,
           "nik26": {
             "discount": 9000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 9000000,
-            "nett": 236000000
+            "nett": 238000000
           }
         },
         {
           "name": "GX ARENA M/T",
-          "otr": 259000000,
+          "otr": 261100000,
           "nik25": null,
           "nik26": {
             "discount": 9000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 9000000,
-            "nett": 250000000
+            "nett": 252100000
           }
         },
         {
           "name": "SGX ARENA M/T",
-          "otr": 263000000,
+          "otr": 265100000,
           "nik25": null,
           "nik26": {
             "discount": 9000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 9000000,
-            "nett": 254000000
+            "nett": 256100000
           }
         }
       ]
@@ -118,7 +119,7 @@
           "nik25": null,
           "nik26": {
             "discount": 14000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 14000000,
             "nett": 241100000
           }
@@ -219,163 +220,28 @@
       ]
     },
     {
-      "model": "XL-7 MC",
-      "type": [
-        {
-          "name": "Zeta MT",
-          "otr": 285000000,
-          "nik25": null,
-          "nik26": {
-            "discount": 23000000,
-            "cashback": 3000000,
-            "total_discount": 26000000,
-            "nett": 259000000
-          }
-        },
-        {
-          "name": "Zeta AT",
-          "otr": 297000000,
-          "nik25": null,
-          "nik26": {
-            "discount": 23000000,
-            "cashback": 3000000,
-            "total_discount": 26000000,
-            "nett": 271000000
-          }
-        }
-      ]
-    },
-    {
-      "model": "XL-7 MC Hybrid",
-      "type": [
-        {
-          "name": "Beta MT",
-          "otr": 313500000,
-          "nik25": null,
-          "nik26": {
-            "discount": 26000000,
-            "cashback": 3000000,
-            "total_discount": 29000000,
-            "nett": 284500000
-          }
-        },
-        {
-          "name": "Beta AT",
-          "otr": 325500000,
-          "nik25": null,
-          "nik26": {
-            "discount": 26000000,
-            "cashback": 3000000,
-            "total_discount": 29000000,
-            "nett": 296500000
-          }
-        },
-        {
-          "name": "Alpha MT",
-          "otr": 325000000,
-          "nik25": null,
-          "nik26": {
-            "discount": 26000000,
-            "cashback": 3000000,
-            "total_discount": 29000000,
-            "nett": 296000000
-          }
-        },
-        {
-          "name": "Alpha MT (2 Tone)",
-          "otr": 327000000,
-          "nik25": null,
-          "nik26": {
-            "discount": 26000000,
-            "cashback": 3000000,
-            "total_discount": 29000000,
-            "nett": 298000000
-          }
-        },
-        {
-          "name": "Alpha AT",
-          "otr": 336500000,
-          "nik25": null,
-          "nik26": {
-            "discount": 26000000,
-            "cashback": 3000000,
-            "total_discount": 29000000,
-            "nett": 307500000
-          }
-        },
-        {
-          "name": "Alpha AT (2 Tone)",
-          "otr": 338500000,
-          "nik25": null,
-          "nik26": {
-            "discount": 26000000,
-            "cashback": 3000000,
-            "total_discount": 29000000,
-            "nett": 309500000
-          }
-        }
-      ]
-    },
-    {
-      "model": "XL-7 MC Hybrid Kuro",
-      "type": [
-        {
-          "name": "Alpha AT",
-          "otr": 340500000,
-          "nik25": {
-            "discount": 27500000,
-            "cashback": 3000000,
-            "total_discount": 30500000,
-            "nett": 310000000
-          },
-          "nik26": {
-            "discount": 25000000,
-            "cashback": 3000000,
-            "total_discount": 28000000,
-            "nett": 312500000
-          }
-        },
-        {
-          "name": "Alpha AT (2 Tone)",
-          "otr": 342500000,
-          "nik25": {
-            "discount": 27500000,
-            "cashback": 3000000,
-            "total_discount": 30500000,
-            "nett": 312000000
-          },
-          "nik26": {
-            "discount": 25000000,
-            "cashback": 3000000,
-            "total_discount": 28000000,
-            "nett": 314500000
-          }
-        }
-      ]
-    },
-    {
       "model": "XL-7",
       "type": [
         {
           "name": "New Zeta MT",
-          "otr": 294100000,
+          "otr": 295100000,
           "nik25": null,
           "nik26": {
-            "discount": 10000000,
+            "discount": 17000000,
             "cashback": 3000000,
-            "total_discount": 13000000,
-            "nett": 281100000
+            "total_discount": 20000000,
+            "nett": 275100000
           }
         },
         {
           "name": "New Zeta AT",
-          "otr": 305900000,
+          "otr": 306900000,
           "nik25": null,
           "nik26": {
-            "discount": 10000000,
+            "discount": 17000000,
             "cashback": 3000000,
-            "total_discount": 13000000,
-            "nett": 292900000
+            "total_discount": 20000000,
+            "nett": 286900000
           }
         }
       ]
@@ -385,46 +251,46 @@
       "type": [
         {
           "name": "New Beta MT",
-          "otr": 322700000,
+          "otr": 323700000,
           "nik25": null,
           "nik26": {
-            "discount": 10000000,
+            "discount": 17000000,
             "cashback": 3000000,
-            "total_discount": 13000000,
-            "nett": 309700000
+            "total_discount": 20000000,
+            "nett": 303700000
           }
         },
         {
           "name": "New Beta AT",
-          "otr": 334600000,
+          "otr": 335600000,
           "nik25": null,
           "nik26": {
-            "discount": 10000000,
+            "discount": 22000000,
             "cashback": 3000000,
-            "total_discount": 13000000,
-            "nett": 321600000
+            "total_discount": 25000000,
+            "nett": 310600000
           }
         },
         {
           "name": "New Alpha AT",
-          "otr": 348900000,
+          "otr": 349900000,
           "nik25": null,
           "nik26": {
-            "discount": 10000000,
+            "discount": 22000000,
             "cashback": 3000000,
-            "total_discount": 13000000,
-            "nett": 335900000
+            "total_discount": 25000000,
+            "nett": 324900000
           }
         },
         {
           "name": "New Alpha AT (2 Tone)",
-          "otr": 350900000,
+          "otr": 351900000,
           "nik25": null,
           "nik26": {
-            "discount": 10000000,
+            "discount": 22000000,
             "cashback": 3000000,
-            "total_discount": 13000000,
-            "nett": 337900000
+            "total_discount": 25000000,
+            "nett": 326900000
           }
         }
       ]
@@ -434,24 +300,24 @@
       "type": [
         {
           "name": "MT",
-          "otr": 194400000,
+          "otr": 197400000,
           "nik25": null,
           "nik26": {
-            "discount": 12000000,
+            "discount": 9000000,
             "cashback": 3000000,
-            "total_discount": 15000000,
-            "nett": 179400000
+            "total_discount": 12000000,
+            "nett": 185400000
           }
         },
         {
           "name": "AGS",
-          "otr": 206500000,
+          "otr": 209500000,
           "nik25": null,
           "nik26": {
-            "discount": 12000000,
+            "discount": 9000000,
             "cashback": 3000000,
-            "total_discount": 15000000,
-            "nett": 191500000
+            "total_discount": 12000000,
+            "nett": 197500000
           }
         }
       ]
@@ -461,36 +327,25 @@
       "type": [
         {
           "name": "GLX AT",
-          "otr": 445000000,
-          "nik25": {
-            "discount": 45000000,
+          "otr": 447500000,
+          "nik25": null,
+          "nik26": {
+            "discount": 39000000,
             "cashback": 4000000,
-            "total_discount": 49000000,
-            "nett": 396000000
-          },
-          "nik26": null
-        },
-        {
-          "name": "GLX AT (Two Tone)",
-          "otr": 448000000,
-          "nik25": {
-            "discount": 45000000,
-            "cashback": 4000000,
-            "total_discount": 49000000,
-            "nett": 399000000
-          },
-          "nik26": null
+            "total_discount": 43000000,
+            "nett": 404500000
+          }
         },
         {
           "name": "GLX AT (Two Tone White & Black)",
-          "otr": 448000000,
-          "nik25": {
-            "discount": 50000000,
+          "otr": 450500000,
+          "nik25": null,
+          "nik26": {
+            "discount": 39000000,
             "cashback": 4000000,
-            "total_discount": 54000000,
-            "nett": 394000000
-          },
-          "nik26": null
+            "total_discount": 43000000,
+            "nett": 407500000
+          }
         }
       ]
     },
@@ -499,34 +354,24 @@
       "type": [
         {
           "name": "GL MT",
-          "otr": 275800000,
-          "nik25": {
-            "discount": 18400000,
-            "cashback": 2000000,
-            "total_discount": 20400000,
-            "nett": 255400000
-          },
+          "otr": 276800000,
+          "nik25": null,
           "nik26": {
             "discount": 9000000,
             "cashback": 2000000,
             "total_discount": 11000000,
-            "nett": 264800000
+            "nett": 265800000
           }
         },
         {
           "name": "GL AT",
-          "otr": 287200000,
-          "nik25": {
-            "discount": 11800000,
-            "cashback": 2000000,
-            "total_discount": 13800000,
-            "nett": 273400000
-          },
+          "otr": 288000000,
+          "nik25": null,
           "nik26": {
-            "discount": 9000000,
+            "discount": 14000000,
             "cashback": 2000000,
-            "total_discount": 11000000,
-            "nett": 276200000
+            "total_discount": 16000000,
+            "nett": 272000000
           }
         }
       ]
@@ -536,77 +381,57 @@
       "type": [
         {
           "name": "GX MT",
-          "otr": 300400000,
-          "nik25": {
-            "discount": 10400000,
-            "cashback": 2000000,
-            "total_discount": 12400000,
-            "nett": 288000000
-          },
+          "otr": 301500000,
+          "nik25": null,
           "nik26": {
-            "discount": 9000000,
+            "discount": 14000000,
             "cashback": 2000000,
-            "total_discount": 11000000,
-            "nett": 289400000
+            "total_discount": 16000000,
+            "nett": 285500000
           }
         },
         {
           "name": "GX AT",
-          "otr": 318700000,
-          "nik25": {
-            "discount": 11000000,
-            "cashback": 2000000,
-            "total_discount": 13000000,
-            "nett": 305700000
-          },
+          "otr": 319900000,
+          "nik25": null,
           "nik26": {
-            "discount": 9000000,
+            "discount": 14000000,
             "cashback": 2000000,
-            "total_discount": 11000000,
-            "nett": 307700000
+            "total_discount": 16000000,
+            "nett": 303900000
           }
         },
         {
           "name": "SGX AT",
-          "otr": 345200000,
-          "nik25": {
-            "discount": 16000000,
-            "cashback": 2000000,
-            "total_discount": 18000000,
-            "nett": 327200000
-          },
+          "otr": 346300000,
+          "nik25": null,
           "nik26": {
-            "discount": 3000000,
+            "discount": 19000000,
             "cashback": 2000000,
-            "total_discount": 5000000,
-            "nett": 340200000
+            "total_discount": 21000000,
+            "nett": 325300000
           }
         },
         {
           "name": "SGX AT Two Tone",
-          "otr": 347200000,
-          "nik25": {
-            "discount": 16000000,
-            "cashback": 2000000,
-            "total_discount": 18000000,
-            "nett": 329200000
-          },
+          "otr": 348300000,
+          "nik25": null,
           "nik26": {
-            "discount": 3000000,
+            "discount": 19000000,
             "cashback": 2000000,
-            "total_discount": 5000000,
-            "nett": 342200000
+            "total_discount": 21000000,
+            "nett": 327300000
           }
         },
         {
           "name": "SGX AT Kuro",
-          "otr": 347700000,
+          "otr": 348800000,
           "nik25": null,
           "nik26": {
-            "discount": 3000000,
+            "discount": 19000000,
             "cashback": 2000000,
-            "total_discount": 5000000,
-            "nett": 342700000
+            "total_discount": 21000000,
+            "nett": 327800000
           }
         }
       ]
@@ -619,7 +444,7 @@
           "otr": 510400000,
           "nik25": {
             "discount": 44000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 44000000,
             "nett": 466400000
           },
@@ -630,7 +455,7 @@
           "otr": 513400000,
           "nik25": {
             "discount": 44000000,
-            "cashback": 0,
+            "cashback": null,
             "total_discount": 44000000,
             "nett": 469400000
           },
@@ -645,23 +470,33 @@
           "name": "AT",
           "otr": 526300000,
           "nik25": {
-            "discount": 34000000,
-            "cashback": 0,
-            "total_discount": 34000000,
-            "nett": 492300000
+            "discount": 29000000,
+            "cashback": null,
+            "total_discount": 29000000,
+            "nett": 497300000
           },
-          "nik26": null
+          "nik26": {
+            "discount": 4000000,
+            "cashback": null,
+            "total_discount": 4000000,
+            "nett": 522300000
+          }
         },
         {
           "name": "AT Two Tone",
           "otr": 529300000,
           "nik25": {
-            "discount": 34000000,
-            "cashback": 0,
-            "total_discount": 34000000,
-            "nett": 495300000
+            "discount": 29000000,
+            "cashback": null,
+            "total_discount": 29000000,
+            "nett": 500300000
           },
-          "nik26": null
+          "nik26": {
+            "discount": 4000000,
+            "cashback": null,
+            "total_discount": 4000000,
+            "nett": 525300000
+          }
         }
       ]
     },
@@ -689,46 +524,46 @@
       "type": [
         {
           "name": "FD",
-          "otr": 202000000,
+          "otr": 203700000,
           "nik25": null,
           "nik26": {
             "discount": 43000000,
             "cashback": 3500000,
             "total_discount": 46500000,
-            "nett": 155500000
+            "nett": 157200000
           }
         },
         {
           "name": "WD",
-          "otr": 203100000,
+          "otr": 204800000,
           "nik25": null,
           "nik26": {
             "discount": 43000000,
             "cashback": 3500000,
             "total_discount": 46500000,
-            "nett": 156600000
+            "nett": 158300000
           }
         },
         {
           "name": "FD AC PS",
-          "otr": 210300000,
+          "otr": 212000000,
           "nik25": null,
           "nik26": {
             "discount": 43000000,
             "cashback": 3500000,
             "total_discount": 46500000,
-            "nett": 163800000
+            "nett": 165500000
           }
         },
         {
           "name": "WD AC PS",
-          "otr": 211200000,
+          "otr": 212900000,
           "nik25": null,
           "nik26": {
             "discount": 43000000,
             "cashback": 3500000,
             "total_discount": 46500000,
-            "nett": 164700000
+            "nett": 166400000
           }
         }
       ]
@@ -765,46 +600,46 @@
       "type": [
         {
           "name": "Zeta MT LTD",
-          "otr": 300100000,
+          "otr": 310200000,
           "nik25": null,
           "nik26": {
-            "discount": 35000000,
+            "discount": 29000000,
             "cashback": 3000000,
-            "total_discount": 38000000,
-            "nett": 262100000
+            "total_discount": 32000000,
+            "nett": 278200000
           }
         },
         {
           "name": "Zeta AT LTD",
-          "otr": 312100000,
+          "otr": 322000000,
           "nik25": null,
           "nik26": {
-            "discount": 35000000,
+            "discount": 29000000,
             "cashback": 3000000,
-            "total_discount": 38000000,
-            "nett": 274100000
+            "total_discount": 32000000,
+            "nett": 290000000
           }
         },
         {
           "name": "Beta MT LTD",
-          "otr": 328600000,
+          "otr": 338800000,
           "nik25": null,
           "nik26": {
-            "discount": 38000000,
+            "discount": 29000000,
             "cashback": 3000000,
-            "total_discount": 41000000,
-            "nett": 287600000
+            "total_discount": 32000000,
+            "nett": 306800000
           }
         },
         {
           "name": "Beta AT LTD",
-          "otr": 340600000,
+          "otr": 350700000,
           "nik25": null,
           "nik26": {
-            "discount": 38000000,
+            "discount": 34000000,
             "cashback": 3000000,
-            "total_discount": 41000000,
-            "nett": 299600000
+            "total_discount": 37000000,
+            "nett": 313700000
           }
         }
       ]
@@ -814,24 +649,24 @@
       "type": [
         {
           "name": "MT Luxury",
-          "otr": 207000000,
+          "otr": 210000000,
           "nik25": null,
           "nik26": {
-            "discount": 23000000,
+            "discount": 20000000,
             "cashback": 3000000,
-            "total_discount": 26000000,
-            "nett": 181000000
+            "total_discount": 23000000,
+            "nett": 187000000
           }
         },
         {
           "name": "AGS Luxury",
-          "otr": 219100000,
+          "otr": 222100000,
           "nik25": null,
           "nik26": {
-            "discount": 23000000,
+            "discount": 20000000,
             "cashback": 3000000,
-            "total_discount": 26000000,
-            "nett": 193100000
+            "total_discount": 23000000,
+            "nett": 199100000
           }
         }
       ]
@@ -841,46 +676,35 @@
       "type": [
         {
           "name": "PU FD AC PS - BOX Composite",
-          "otr": 243800000,
+          "otr": 245500000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 210300000
+            "nett": 212000000
           }
         },
         {
           "name": "PU FD AC PS - BOX MBG",
-          "otr": 286400000,
+          "otr": 288000000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 252900000
+            "nett": 254500000
           }
         },
         {
           "name": "PU FD AC PS - BOX MBG NON RAK",
-          "otr": 265800000,
+          "otr": 267500000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 232300000
-          }
-        },
-        {
-          "name": "PU FD AC PS - BOX Full Aluminium",
-          "otr": 256100000,
-          "nik25": null,
-          "nik26": {
-            "discount": 30000000,
-            "cashback": 3500000,
-            "total_discount": 33500000,
-            "nett": 222600000
+            "nett": 234000000
           }
         }
       ]
@@ -889,25 +713,36 @@
       "model": "New Carry Karoseri (Antika Raya)",
       "type": [
         {
-          "name": "PU FD AC PS - BOX MBG NON RAK",
-          "otr": 269100000,
+          "name": "PU FD AC PS - BOX Full Aluminium",
+          "otr": 257800000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 235600000
+            "nett": 224300000
+          }
+        },
+        {
+          "name": "PU FD AC PS - BOX MBG NON RAK",
+          "otr": 270800000,
+          "nik25": null,
+          "nik26": {
+            "discount": 30000000,
+            "cashback": 3500000,
+            "total_discount": 33500000,
+            "nett": 237300000
           }
         },
         {
           "name": "PU FD AC PS - HALF BOX Full Aluminium",
-          "otr": 243700000,
+          "otr": 245400000,
           "nik25": null,
           "nik26": {
             "discount": 30000000,
             "cashback": 3500000,
             "total_discount": 33500000,
-            "nett": 210200000
+            "nett": 211900000
           }
         }
       ]

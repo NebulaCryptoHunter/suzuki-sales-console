@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <meta name="theme-color" content="#005BAC">
-  <title>Suzuki Sales Console v2.5</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Suzuki Sales Console | Desember 2026</title>
+  <link rel="stylesheet" href="css/style.css?v=20261207-dec1">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
 
   <!-- ========== FOOTER ========== -->
   <footer class="footer" id="main-footer">
-    <span id="footer-info">v2.5</span>
+    <span id="footer-info">Desember 2026</span>
     <span id="footer-stock-info">Stock: belum diunggah</span>
     <span style="width:100%;text-align:center;margin-top:2px;">Engineered by Heru Prasetyo, SIT Semarang</span>
   </footer>
@@ -53,11 +53,11 @@
         </div>
         <span style="color:#94A3B8;">→</span>
       </div>
-      <div class="menu-card" onclick="APP.navigateTo('kredit',{tab:'manual'})">
+      <div class="menu-card" onclick="APP.navigateTo('kredit',{tab:'paket'})">
         <div class="menu-icon green">💳</div>
         <div class="menu-info">
           <div class="menu-title">Kredit</div>
-          <div class="menu-sub">Kalkulator Manual</div>
+          <div class="menu-sub">Paket leasing & hitung DP</div>
         </div>
         <span style="color:#94A3B8;">→</span>
       </div>
@@ -114,9 +114,10 @@
   <template id="tpl-kredit">
     <div class="tab-nav">
       <button class="tab-btn" id="tab-btn-paket" onclick="APP.switchKreditTab('paket')">Perbandingan Leasing</button>
-      <button class="tab-btn" id="tab-btn-manual" onclick="APP.switchKreditTab('manual')">Kalkulator Manual</button>
+      <button class="tab-btn" id="tab-btn-manual" onclick="APP.switchKreditTab('manual')">Hitung DP Bayar</button>
     </div>
 
+    <p class="data-note credit-notice">OTR 5–31 Desember 2026. Paket November hanya ditampilkan jika varian dan OTR cocok. Harga paket referensi perlu dikonfirmasi ke leasing sebelum penawaran.</p>
     <!-- Panel Paket -->
     <div class="tab-panel hidden" id="panel-paket">
       <div class="card accent-green">
@@ -144,7 +145,10 @@
           <option value="36">36 Bulan</option>
           <option value="48">48 Bulan</option>
           <option value="60" selected>60 Bulan</option>
+          <option value="72">72 Bulan (referensi BCA ×71)</option>
+          <option value="96">96 Bulan (referensi BCA ×95)</option>
         </select>
+        <label class="check-line"><input type="checkbox" id="paket-discount" onchange="APP.showAllLeasingResult()"> Estimasikan potongan dealer jika sudah dikonfirmasi</label>
         <div id="kredit-sort-options" class="hidden" style="margin-top:0.5rem;display:flex;gap:0.5rem;">
           <button class="btn-outline btn-sm" onclick="APP.setSortMode('investasi')">📊 Investasi Terkecil</button>
           <button class="btn-outline btn-sm" onclick="APP.setSortMode('dp')">💵 DP Terkecil</button>
@@ -160,6 +164,7 @@
         <select id="manual-leasing-select" onchange="APP.onManualLeasingChange()">
           <option value="">-- Pilih Leasing --</option>
         </select>
+        <p id="manual-no-data" class="data-note" aria-live="polite"></p>
         <div id="manual-unit-section" class="hidden">
           <label>Kategori</label>
           <select id="manual-cat" onchange="APP.loadManualModels()">
@@ -177,8 +182,9 @@
             <label>NIK</label>
             <select id="manual-nik-dropdown" onchange="APP.hitungManualPerLeasing()" disabled></select>
           </div>
-          <label>DP Bayar</label>
-          <input type="text" id="manual-dp" placeholder="Contoh: 10.000.000" oninput="this.value=APP.formatRupiahInput(this.value);APP.hitungManualPerLeasing();">
+          <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.hitungManualPerLeasing()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
+          <label id="manual-subsidy-wrap" class="check-line hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.hitungManualPerLeasing()"> Terapkan subsidi DP Suzuki Finance bila memenuhi syarat</label>
+          <p class="data-note">Potongan hanya mengubah bayar pertama. Untuk DP di luar paket dan cicilan baru, gunakan penawaran tertulis dari leasing.</p>
           <label>Tenor</label>
           <select id="manual-tenor" onchange="APP.hitungManualPerLeasing()">
             <option value="">-- Pilih Tenor --</option>
@@ -187,6 +193,8 @@
             <option value="36">36 Bulan</option>
             <option value="48">48 Bulan</option>
             <option value="60" selected>60 Bulan</option>
+          <option value="72">72 Bulan (referensi BCA ×71)</option>
+          <option value="96">96 Bulan (referensi BCA ×95)</option>
           </select>
           <div id="manual-result" style="margin-top:0.5rem;"></div>
         </div>
@@ -241,6 +249,6 @@
   </template>
 
   <!-- ========== APP JS ========== -->
-  <script src="js/app.js?v=20260810"></script>
+  <script src="js/app.js?v=20261207-dec1"></script>
 </body>
 </html>

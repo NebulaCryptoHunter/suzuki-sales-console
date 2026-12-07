@@ -6,30 +6,32 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20260812';
-const DATA_FILES = {
-  pricelist: 'pricelist.json',
-  leasingConfig: 'leasing-config.json',
-  adira: 'adira.json',
-  muf: 'muf.json',
-  sufiDP20: 'sufi-dp20.json',
-  sufiDP25: 'sufi-dp25.json',
-  sufiDP30: 'sufi-dp30.json',
-  sufiSubsidi: 'sufi-subsidi.json',
-  bri: 'bri.json'
-};
-const ALL_LEASINGS = ['ADIRA','MUF','SUFI DP20','SUFI DP25','SUFI DP30','BRI','BCA','BNI','MANDIRI'];
+const VERSION = '20261207-dec1';
+const PERIOD = '5–31 Desember 2026';
+const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
-  "Commercial": ["New Carry PU","APV","New Carry Chassis","New Carry Karoseri (DSP)","New Carry Karoseri (Antika Raya)"],
-  "Passenger": ["Fronx","Fronx Hybrid","XL-7 MC","XL-7 MC Hybrid","XL-7 MC Hybrid Kuro","XL-7","XL-7 Hybrid","All New Ertiga","All New Ertiga Hybrid","S-Presso","Jimny 3 Door","Jimny 5 Door","Grand Vitara MC","e Vitara"],
-  "LTD": ["New Carry PU LTD","All New Ertiga LTD","XL-7 MC LTD","S-Presso Luxury"]
+  Commercial: ['New Carry PU', 'APV'],
+  Passenger: ['Fronx','Fronx Hybrid','XL-7','XL-7 Hybrid','All New Ertiga','All New Ertiga Hybrid','S-Presso','Jimny 3 Door','Jimny 5 Door','Grand Vitara MC','e Vitara'],
+  'LTD / Karoseri': ['New Carry PU LTD','All New Ertiga LTD','XL-7 MC LTD','S-Presso Luxury','New Carry Karoseri (DSP)','New Carry Karoseri (Antika Raya)']
 };
+function calcCredit(p, promo, subsidy) {
+  if (!p || !Number.isSafeInteger(p.tdp) || !Number.isSafeInteger(p.angsuran)
+      || p.tdp <= 0 || p.angsuran <= 0) return null;
+  const dp = p.tdp - promo - subsidy;
+  if (!Number.isSafeInteger(dp) || dp < 0) return null;
+  const n = p.jumlahAngsuran;
+  const known = p.skema !== 'BELUM DIKONFIRMASI' && Number.isInteger(n)
+    && n > 0 && n <= p.tenor;
+  return { dp, total: !known ? null : p.angsuranAkhir
+    ? dp + (n-1)*p.angsuran + p.angsuranAkhir
+    : dp + n*p.angsuran };
+}
 const PAGE_HEADERS = {
   dashboard: { icon:'🏠', title:'Suzuki Sales Console', subtitle:'Internal Dealer Application - SIT Semarang' },
-  pricelist: { icon:'📋', title:'Pricelist', subtitle:'Harga OTR Agustus 2026' },
+  pricelist: { icon:'📋', title:'Pricelist', subtitle:'OTR dan promo 5–31 Desember 2026' },
   kredit:   { icon:'💳', title:'Simulasi Kredit', subtitle:'Perbandingan & Kalkulator' },
   stock:    { icon:'📦', title:'Stock Unit', subtitle:'Cek Ketersediaan Unit' },
-  setting:  { icon:'⚙️', title:'Setting', subtitle:'Versi 2.5' }
+  setting:  { icon:'⚙️', title:'Setting', subtitle:'Versi Desember 2026' }
 };
 
 // ========== UTILITY ==========
@@ -96,28 +98,11 @@ const APP = {
   },
 
   async loadAllData() {
-    const [pricelist, leasingConfig, adira, muf, sufi20, sufi25, sufi30, sufiSubsidi, bri] = await Promise.all([
-      loadJSON(DATA_FILES.pricelist),
-      loadJSON(DATA_FILES.leasingConfig),
-      loadJSON(DATA_FILES.adira),
-      loadJSON(DATA_FILES.muf),
-      loadJSON(DATA_FILES.sufiDP20),
-      loadJSON(DATA_FILES.sufiDP25),
-      loadJSON(DATA_FILES.sufiDP30),
-      loadJSON(DATA_FILES.sufiSubsidi),
-      loadJSON(DATA_FILES.bri)
+    const [pricelist, packages, sufiSubsidi] = await Promise.all([
+      loadJSON('pricelist.json'), loadJSON('leasing-desember-2026.json'), loadJSON('sufi-subsidi.json')
     ]);
-    this.data.pricelist = pricelist;
-    this.data.leasingConfig = leasingConfig;
-    this.data.leasing = {
-      ADIRA: adira,
-      MUF: muf,
-      'SUFI DP20': sufi20,
-      'SUFI DP25': sufi25,
-      'SUFI DP30': sufi30,
-      BRI: bri
-    };
-    this.data.sufiSubsidi = sufiSubsidi;
+    if (pricelist.period !== PERIOD || !Array.isArray(packages)) throw new Error('Versi data tidak cocok. Muat ulang halaman.');
+    this.data = { pricelist, packages, sufiSubsidi };
   },
 
   // ---------- BUILD INDEXES ----------
@@ -168,24 +153,18 @@ const APP = {
   },
 
   buildLeasingIndex() {
-    for (const [ln, ld] of Object.entries(this.data.leasing)) {
-      ld.forEach(item => item.paket.forEach(p => {
-        let tdp = p.tdp;
-        const cfg = this.data.leasingConfig[ln];
-        if (cfg?.subsidiDP) {
-          const sub = this.data.sufiSubsidi[item.model + '|' + item.type] || 0;
-          tdp -= sub;
-        }
-        this.db.leasingIndex[ln + '|' + item.model + '|' + item.type + '|' + p.tenor] = {
-          ...p, tdp, tdp_original: p.tdp, subsidiDP: p.tdp - tdp, otr: item.otr, leasing: ln
-        };
-      }));
+    this.db.leasingIndex = {};
+    for (const p of this.data.packages) {
+      const unit = this.db.priceIndex[p.model + '|' + p.type];
+      if (!unit || unit.otr !== p.otr || !ALL_LEASINGS.includes(p.leasing)) continue;
+      const key = [p.leasing, p.model, p.type, p.tenor].join('|');
+      (this.db.leasingIndex[key] ??= []).push(p);
     }
   },
 
   loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem('suzuki_hub_state'));
+      const saved = JSON.parse(localStorage.getItem('suzuki_hub_state_dec2026'));
       if (saved) {
         const { stockUnits, stockDate, stockIndex, importTime, ...rest } = saved;
         // Gabungkan dengan default agar properti baru tidak undefined
@@ -208,7 +187,7 @@ const APP = {
   saveState() {
     const toSave = { ...this.state };
     delete toSave.stockUnits; delete toSave.stockIndex; delete toSave.history;
-    try { localStorage.setItem('suzuki_hub_state', JSON.stringify(toSave)); } catch (e) {}
+    try { localStorage.setItem('suzuki_hub_state_dec2026', JSON.stringify(toSave)); } catch (e) {}
   },
 
   cacheDOM() {
@@ -255,7 +234,7 @@ const APP = {
   },
 
   // ---------- HELPERS ----------
-  fRupiah(n) { return n == null || isNaN(n) ? 'Rp0' : 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
+  fRupiah(n) { return n == null || isNaN(n) ? 'Belum tersedia' : 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
   parseRupiahInput(s) { return parseInt(String(s||'').replace(/\D/g,'')) || 0; },
   formatRupiahInput(s) { return this.parseRupiahInput(s).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
   toast(msg, err) {
@@ -359,20 +338,13 @@ const APP = {
     return null;
   },
   updateFooter() {
-    this.dom.footerInfo.textContent = 'v2.5 • Pricelist: Agustus 2026';
+    this.dom.footerInfo.textContent = `OTR: ${PERIOD}`;
     this.dom.footerStock.textContent = `Stock: ${this.state.stockDate||'belum diunggah'} | ${this.state.stockUnits.length||0} unit`;
   },
   addRecentView(u) { this.state.recentViews = this.state.recentViews.filter(x=>x.idx!==u.idx); this.state.recentViews.unshift(u); if(this.state.recentViews.length>10) this.state.recentViews.pop(); this.saveState(); },
   toggleFavorite(u) { const i=this.state.favorites.findIndex(x=>x.idx===u.idx); i>=0 ? this.state.favorites.splice(i,1) : this.state.favorites.push(u); this.saveState(); },
   isFavorite(idx) { return this.state.favorites.some(x=>x.idx===idx); },
   addKreditHistory(s) { this.state.kreditHistory.unshift(s); if(this.state.kreditHistory.length>20) this.state.kreditHistory.pop(); this.saveState(); },
-  hitungAngsuranBaru(leasing, pokok, pokokBaru, angsuranAsli) {
-    const rumus = (this.data.leasingConfig[leasing]?.rumus) || 'proporsional';
-    if (rumus === 'faktor_leasing') return Math.round(pokokBaru * (angsuranAsli / pokok));
-    if (rumus === 'persentase_pokok') return Math.round(angsuranAsli * (pokokBaru / pokok));
-    return Math.round(pokokBaru * (angsuranAsli / pokok));
-  },
-
   // ---------- DASHBOARD ----------
   initDashboard() {
     const all = this.state.stockUnits;
@@ -413,13 +385,9 @@ const APP = {
     if (!model || !type) return;
     const pd = this.db.priceIndex[model + '|' + type];
     if (!pd) return;
-    const h25 = pd.nik25 && (pd.nik25.total_discount > 0 || pd.nik25.discount > 0);
-    const h26 = pd.nik26 && (pd.nik26.total_discount > 0 || pd.nik26.discount > 0);
-    if (h25) dd.innerHTML += '<option value="nik25">NIK 25</option>';
-    if (h26) dd.innerHTML += '<option value="nik26">NIK 26</option>';
-    if (!h25 && !h26) dd.innerHTML += '<option value="nik26">NIK 26 (Tanpa Diskon)</option>';
+    dd.innerHTML = '<option value="nik26">NIK 26</option><option value="nik25">NIK 25</option>';
     dd.disabled = false;
-    dd.value = h26 ? 'nik26' : (h25 ? 'nik25' : 'nik26');
+    dd.value = pd.nik25 && !pd.nik26 ? 'nik25' : 'nik26';
   },
   initPricelist() {
     const c = $('cat-select'); if (!c) return;
@@ -435,6 +403,7 @@ const APP = {
   },
   loadModels() {
     const pd = $('price-display'); if (pd) pd.classList.add('hidden');
+    this.state.selectedPrice = null;
     const cat = $('cat-select')?.value;
     const s = $('model-select'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -452,6 +421,7 @@ const APP = {
   },
   loadTypes() {
     const pd = $('price-display'); if (pd) pd.classList.add('hidden');
+    this.state.selectedPrice = null;
     const model = $('model-select')?.value;
     const s = $('type-select'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -468,7 +438,7 @@ const APP = {
   },
   showPriceAndStock() {
     const model = $('model-select')?.value, type = $('type-select')?.value;
-    if (!model || !type) return;
+    if (!model || !type) { $('price-display')?.classList.add('hidden'); this.state.selectedPrice=null; return; }
     this.state.last.type = type;
     this.updateNIKDropdown('nik-dropdown', model, type);
     const ns = $('nik-selector'), nd = $('nik-dropdown');
@@ -486,13 +456,18 @@ const APP = {
     if (!pd) return;
     const d = pd[this.state.selectedNIK];
     const disp = $('price-display'); if (disp) disp.classList.remove('hidden');
-    if (!d) {
-      const c = $('price-content'); if (c) c.innerHTML = `<div class="grid-2"><span>OTR</span><span style="text-align:right;">${this.fRupiah(pd.otr)}</span></div><div class="price-nett"><small>Harga Nett</small>${this.fRupiah(pd.otr)}</div>`;
-      this.state.selectedPrice = { model, type, otr: pd.otr, nett: pd.otr, total_discount: 0 };
-    } else {
-      this.state.selectedPrice = { model, type, otr: pd.otr, total_discount: d.total_discount, nett: d.nett };
-      const c = $('price-content'); if (c) c.innerHTML = `<div class="grid-2"><span>OTR</span><span style="text-align:right;">${this.fRupiah(pd.otr)}</span></div><div class="grid-2" style="color:#DC2626;"><span>Discount</span><span style="text-align:right;">-${this.fRupiah(d.discount)}</span></div><div class="grid-2" style="color:#059669;"><span>Cashback</span><span style="text-align:right;">-${this.fRupiah(d.cashback)}</span></div><div class="grid-2" style="font-weight:600;"><span>Total Discount</span><span style="text-align:right;">${this.fRupiah(d.total_discount)} <span class="badge badge-discount">${((d.total_discount/pd.otr)*100).toFixed(1)}%</span></span></div><div class="price-nett"><small>Harga Nett</small>${this.fRupiah(d.nett)}</div>`;
-    }
+    this.state.selectedPrice = { model, type, otr: pd.otr, nett: d?.nett ?? null };
+    const c = $('price-content');
+    if (!c) return;
+    const promo = d ? this.fRupiah(d.total_discount) : 'Belum tersedia';
+    const sub = this.data.sufiSubsidi[key];
+    c.innerHTML = `<h3>${model} ${type}</h3>`
+      + this.creditLine('OTR', this.fRupiah(pd.otr))
+      + this.creditLine('Diskon', this.fRupiah(d?.discount))
+      + this.creditLine('Cashback wilayah', d?.cashback == null ? 'Belum tersedia' : this.fRupiah(d.cashback))
+      + this.creditLine('Total diskon', promo)
+      + `<div class="price-nett"><small>Harga nett • tanpa subsidi DP</small>${this.fRupiah(d?.nett)}</div>`
+      + (sub ? `<p class="data-note">Subsidi DP Suzuki Finance: ${this.fRupiah(sub)} jika memenuhi syarat. Tidak mengurangi harga nett tunai.</p>` : '');
   },
   findStockUnits(model, type) {
     if (!model || !type) return [];
@@ -538,8 +513,9 @@ const APP = {
     if (!model || !type) return;
     const units = this.findStockUnits(model, type);
     const c = $('stock-summary-pricelist'); if (!c) return;
+    if (!this.state.stockDate) { c.innerHTML = '<p class="data-note">Stok belum tersedia. Unggah daftar stok untuk mengecek.</p>'; return; }
     if (!units.length) {
-      c.innerHTML = '<div style="margin-top:0.5rem;padding:0.7rem;background:#F1F5F9;border-radius:10px;text-align:center;color:#64748B;">🔴 Stok Habis</div>';
+      c.innerHTML = '<div style="margin-top:0.5rem;padding:0.7rem;background:#F1F5F9;border-radius:10px;text-align:center;color:#64748B;">Tidak ditemukan dalam file stok</div>';
       return;
     }
     const wm = {};
@@ -599,6 +575,7 @@ const APP = {
     const s = $('kredit-sort-options'); if (s) s.classList.add('hidden');
   },
   loadKreditModelsPaket() {
+    $('kredit-result')?.classList.add('hidden'); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
     const cat = $('kredit-cat-paket')?.value;
     const s = $('kredit-model-paket'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -608,6 +585,7 @@ const APP = {
     const t = $('kredit-type-paket'); if (t) { t.disabled = true; t.innerHTML = '<option value="">-- Pilih Type --</option>'; }
   },
   loadKreditTypesPaket() {
+    $('kredit-result')?.classList.add('hidden'); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
     const model = $('kredit-model-paket')?.value;
     const s = $('kredit-type-paket'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -618,7 +596,7 @@ const APP = {
   },
   onKreditTypeChangePaket() {
     const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
-    if (!model || !type) return;
+    if (!model || !type) { $('kredit-result')?.classList.add('hidden'); return; }
     this.updateNIKDropdown('kredit-nik-dropdown-paket', model, type);
     const ns = $('kredit-nik-selector-paket'), nd = $('kredit-nik-dropdown-paket');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
@@ -628,68 +606,58 @@ const APP = {
     this.showAllLeasingResult(); // ✅ perbaikan poin 1
   },
   setSortMode(mode) { this.state.kreditSortMode = mode; this.showAllLeasingResult(); },
+  creditLine(label, val) {
+    return `<div class="detail-row"><span>${label}</span><strong>${val}</strong></div>`;
+  },
+  promoActive() {
+    const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    return date >= '2026-12-05' && date <= '2026-12-31';
+  },
+  creditCard(p, pd, nik, opt = {}) {
+    const conditions = this.promoActive();
+    const source = p.periode === 'Brosur tanpa tanggal' ? p.periode : 'Referensi ' + p.periode;
+    const d = conditions && opt.discount ? pd[nik]?.total_discount : 0;
+    const sub = conditions && opt.subsidy && p.leasing === 'SUFI'
+      ? this.data.sufiSubsidi[p.model + '|' + p.type] || 0 : 0;
+    const c = calcCredit(p,d || 0,sub);
+    const scheme = p.skema === 'FIFTY' ? 'ADDB • pelunasan di angsuran terakhir'
+      : p.skema === 'BELUM DIKONFIRMASI' ? 'Skema bayar pertama belum dikonfirmasi' : p.skema;
+    return {
+      c, html: `<section class="leasing-card"><div class="leasing-name">${p.leasing} • ${p.program}</div>
+        <p class="data-note">${source} · OTR cocok · ${scheme}</p>`
+      + this.creditLine('OTR Desember',this.fRupiah(pd.otr))
+      + this.creditLine('Bayar pertama dari tabel',this.fRupiah(p.tdp))
+      + (d ? this.creditLine('Potongan dealer (skenario)','−' + this.fRupiah(d)) : '')
+      + (sub ? this.creditLine('Subsidi DP Suzuki Finance (skenario)','−' + this.fRupiah(sub)) : '')
+      + (opt.discount && conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')
+      + (opt.subsidy && p.leasing==='SUFI' && !sub ? '<p class="data-note">Subsidi DP untuk varian ini belum tersedia atau di luar periode.</p>' : '')
+      + `<div class="highlight"><div class="highlight-row"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div></div>`
+      + this.creditLine(p.angsuranAkhir ? 'Angsuran 1–11' : 'Angsuran per bulan',this.fRupiah(p.angsuran))
+      + (p.angsuranAkhir ? this.creditLine('Angsuran ke-12',this.fRupiah(p.angsuranAkhir)) : '')
+      + this.creditLine('Jumlah angsuran setelah bayar pertama', p.skema === 'BELUM DIKONFIRMASI'
+        ? `× ${p.jumlahAngsuran} menurut tabel` : String(p.jumlahAngsuran))
+      + this.creditLine('Total pembayaran',this.fRupiah(c?.total))
+      + (!c ? '<p class="data-note">Potongan melebihi bayar pertama. Minta hitungan baru dari leasing.</p>' : '')
+      + '</section>'
+    };
+  },
   showAllLeasingResult() {
-    const tenor = parseInt($('kredit-tenor-paket')?.value);
-    if (!tenor) return;
-    const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
-    if (!model || !type) return;
-    const nd = $('kredit-nik-dropdown-paket');
-    const nikKey = (nd?.disabled || !nd?.value) ? 'nik26' : nd.value;
-    const pd = this.db.priceIndex[model + '|' + type];
     const c = $('kredit-result'); if (!c) return;
-    if (!pd) { c.innerHTML = '<div class="card">Data harga tidak ditemukan.</div>'; c.classList.remove('hidden'); return; }
-    const totalDiskon = pd[nikKey]?.total_discount || 0;
-    const otr = pd.otr;
-    c.classList.remove('hidden');
-    const results = ALL_LEASINGS.map(ln => {
-      const key = ln + '|' + model + '|' + type + '|' + tenor;
-      const paket = this.db.leasingIndex[key];
-      if (paket) {
-        const dpBayar = paket.tdp - totalDiskon;
-        return {
-          leasing: ln, available: true, dpBayar,
-          totalInvestasi: dpBayar + (paket.angsuran * tenor),
-          tdp: paket.tdp, angsuran: paket.angsuran,
-          subsidiDP: paket.subsidiDP || 0
-        };
-      }
-      if (this.data.leasing[ln]) {
-        return { leasing: ln, available: false, reason: 'Tenor tidak tersedia' };
-      }
-      return { leasing: ln, available: false, reason: 'Data belum tersedia' };
-    });
-    const avail = results.filter(r => r.available).sort((a, b) =>
-      this.state.kreditSortMode === 'dp' ? a.dpBayar - b.dpBayar : a.totalInvestasi - b.totalInvestasi
-    );
-    const unavail = results.filter(r => !r.available);
-    const best = avail.length > 0 ? avail[0] : null;
-    const s = $('kredit-sort-options'); if (s) s.classList.toggle('hidden', avail.length < 2);
-    let h = `<h3>${model} ${type} (${nikKey === 'nik25' ? 'NIK 25' : 'NIK 26'})</h3>`;
-    avail.forEach(r => {
-      const isBest = best && ((this.state.kreditSortMode === 'investasi' && r.totalInvestasi === best.totalInvestasi) || (this.state.kreditSortMode === 'dp' && r.dpBayar === best.dpBayar));
-      h += `<div class="leasing-card">
-        <div class="leasing-name">${r.leasing} ${isBest ? '<span class="best-badge">TERMURAH</span>' : ''}</div>
-        <div class="detail-row"><span>OTR</span><span>${this.fRupiah(otr)}</span></div>
-        <div class="detail-row" style="color:#DC2626;"><span>Total Discount</span><span>-${this.fRupiah(totalDiskon)}</span></div>
-        <div class="detail-row"><span>TDP Dealer</span><span>${this.fRupiah(r.tdp)}</span></div>
-        ${r.subsidiDP > 0 ? `<div class="detail-row" style="color:#059669;"><span>Subsidi DP</span><span>-${this.fRupiah(r.subsidiDP)}</span></div>` : ''}
-        <div class="highlight" style="background:#ECFDF5; border-left:4px solid #16A34A;">
-          <div class="highlight-row"><span class="highlight-label">💰 DP Bayar</span><span class="highlight-value" style="color:#16A34A; font-size:1.2rem;">${this.fRupiah(r.dpBayar)}</span></div>
-        </div>
-        <div class="highlight" style="background:#EFF6FF; border-left:4px solid #005BAC;">
-          <div class="highlight-row"><span class="highlight-label">📅 Angsuran/Bulan</span><span class="highlight-value" style="color:#005BAC;">${this.fRupiah(r.angsuran)}</span></div>
-        </div>
-        <div class="highlight" style="background:#FFF7ED; border-left:4px solid #D97706;">
-          <div class="highlight-row"><span class="highlight-label">⏳ Tenor</span><span class="highlight-value" style="color:#D97706;">${tenor} Bulan</span></div>
-        </div>
-        <div class="detail-row" style="font-weight:600; margin-top:0.4rem;"><span>Total Investasi</span><span>${this.fRupiah(r.totalInvestasi)}</span></div>
-      </div>`;
-    });
-    unavail.forEach(r => {
-      h += `<div class="leasing-card" style="text-align:center; color:#64748B;"><div class="leasing-name">📋 ${r.leasing}</div><div style="font-size:0.8rem;">${r.reason || 'Data belum tersedia'}</div></div>`;
-    });
-    c.innerHTML = h;
-    if (best) this.addKreditHistory({ model, type, leasing: best.leasing, tenor, dpBayar: best.dpBayar, angsuran: best.angsuran, totalInvestasi: best.totalInvestasi });
+    const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
+    const tenor = Number($('kredit-tenor-paket')?.value), nik = $('kredit-nik-dropdown-paket')?.value;
+    const pd = this.db.priceIndex[model + '|' + type];
+    c.classList.toggle('hidden',!pd || !tenor);if (!pd || !tenor) { c.innerHTML=''; return; }
+    const cards=[], empty=[];
+    for (const l of ALL_LEASINGS) {
+      const pk = this.db.leasingIndex[[l,model,type,tenor].join('|')] || [];
+      if (!pk.length) empty.push(`<div class="availability"><strong>${l}</strong><span>Belum tersedia</span></div>`);
+      for (const p of pk) cards.push(this.creditCard(p,pd,nik,{discount:$('paket-discount')?.checked}));
+    }
+    const metric=this.state.kreditSortMode==='dp' ? 'dp' : 'total';
+    cards.sort((a,b)=>(a.c?.[metric] ?? Infinity) - (b.c?.[metric] ?? Infinity));
+    $('kredit-sort-options')?.classList.toggle('hidden',cards.length < 2);
+    c.innerHTML = `<h3>${model} ${type} · ${nik==='nik25'?'NIK 25':'NIK 26'}</h3>`
+      + cards.map(x=>x.html).join('') + `<div class="card">${empty.join('')}</div>`;
   },
   initManualTab() {
     const sel = $('manual-leasing-select'); if (sel) { sel.innerHTML = '<option value="">-- Pilih Leasing --</option>'; ALL_LEASINGS.forEach(l => sel.innerHTML += `<option value="${l}">${l}</option>`); }
@@ -697,23 +665,21 @@ const APP = {
     const m = $('manual-model'); if (m) { m.innerHTML = '<option value="">-- Pilih Model --</option>'; m.disabled = true; }
     const t = $('manual-type'); if (t) { t.innerHTML = '<option value="">-- Pilih Type --</option>'; t.disabled = true; }
     const ns = $('manual-nik-selector'); if (ns) ns.classList.add('hidden');
-    const dp = $('manual-dp'); if (dp) dp.value = '';
     const tn = $('manual-tenor'); if (tn) tn.value = '60';
     const r = $('manual-result'); if (r) r.innerHTML = '';
     const us = $('manual-unit-section'); if (us) us.classList.add('hidden');
   },
   onManualLeasingChange() {
-    const leasing = $('manual-leasing-select')?.value;
-    const us = $('manual-unit-section'), r = $('manual-result');
-    if (!leasing) { if (us) us.classList.add('hidden'); if (r) r.innerHTML = ''; return; }
-    if (!this.data.leasing[leasing]) {
-      if (us) us.classList.add('hidden');
-      if (r) r.innerHTML = `<div class="leasing-card" style="text-align:center;color:#64748B;">📋 Data leasing <b>${leasing}</b> belum tersedia</div>`;
-      return;
-    }
-    if (us) us.classList.remove('hidden');
+    const l = $('manual-leasing-select')?.value;
+    const available = this.data.packages.some(p=>p.leasing===l);
+    $('manual-unit-section')?.classList.toggle('hidden',!available);
+    $('manual-no-data').textContent = l && !available ? l+' · Belum tersedia' : '';
+    $('manual-subsidy-wrap')?.classList.toggle('hidden',l!=='SUFI');
+    if ($('manual-subsidy')) $('manual-subsidy').checked=false;
+    this.hitungManualPerLeasing();
   },
   loadManualModels() {
+    $('manual-result').innerHTML=''; $('manual-nik-selector')?.classList.add('hidden');
     const cat = $('manual-cat')?.value;
     const s = $('manual-model'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -723,6 +689,7 @@ const APP = {
     const t = $('manual-type'); if (t) t.disabled = true;
   },
   loadManualTypes() {
+    $('manual-result').innerHTML=''; $('manual-nik-selector')?.classList.add('hidden');
     const model = $('manual-model')?.value;
     const s = $('manual-type'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -732,63 +699,23 @@ const APP = {
   },
   onManualTypeChange() {
     const model = $('manual-model')?.value, type = $('manual-type')?.value;
-    if (!model || !type) return;
+    if (!model || !type) { $('manual-result').innerHTML=''; return; }
     this.updateNIKDropdown('manual-nik-dropdown', model, type);
     const ns = $('manual-nik-selector'), nd = $('manual-nik-dropdown');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
     this.hitungManualPerLeasing();
   },
   hitungManualPerLeasing() {
-    const leasing = $('manual-leasing-select')?.value, model = $('manual-model')?.value, type = $('manual-type')?.value;
-    const dpInput = this.parseRupiahInput($('manual-dp')?.value);
-    const tenor = parseInt($('manual-tenor')?.value) || 0;
-    const r = $('manual-result'); if (!r) return;
-    if (!leasing || !model || !type || !tenor) { r.innerHTML = ''; return; }
-    const nikKey = $('manual-nik-dropdown')?.disabled ? 'nik26' : $('manual-nik-dropdown')?.value;
-    const priceKey = model + '|' + type, pd = this.db.priceIndex[priceKey];
-    if (!pd) { r.innerHTML = '<div class="leasing-card">Data unit tidak ditemukan.</div>'; return; }
-    const totalDiscount = pd[nikKey]?.total_discount || 0;
-    const leasingKey = leasing + '|' + model + '|' + type + '|' + tenor, paket = this.db.leasingIndex[leasingKey];
-    if (!paket) {
-      if (this.data.leasing[leasing]) {
-        r.innerHTML = '<div class="leasing-card" style="text-align:center;color:#64748B;">Paket tenor tidak tersedia untuk leasing ini.</div>';
-      } else {
-        r.innerHTML = '<div class="leasing-card" style="text-align:center;color:#64748B;">Data leasing tidak tersedia.</div>';
-      }
-      return;
-    }
-    const otr = pd.otr, tdp = paket.tdp, angsuranAsli = paket.angsuran;
-    const dpBayarPaket = tdp - totalDiscount;
-    if (dpInput < dpBayarPaket) {
-      r.innerHTML = `<div class="leasing-card" style="border-left:4px solid #DC2626;"><div style="color:#DC2626;font-weight:600;">❌ DP Bayar minimal ${this.fRupiah(dpBayarPaket)}</div></div>`;
-      return;
-    }
-    const pokokKredit = otr - tdp;
-    if (pokokKredit <= 0) { r.innerHTML = '<div class="leasing-card">Data tidak valid (pokok kredit 0).</div>'; return; }
-    const selisihDP = dpInput - dpBayarPaket, pokokKreditBaru = pokokKredit - selisihDP;
-    const angsuranBaru = this.hitungAngsuranBaru(leasing, pokokKredit, pokokKreditBaru, angsuranAsli);
-    const penurunan = angsuranAsli - angsuranBaru, totalInvestasi = dpInput + (angsuranBaru * tenor);
-    const subsidiDP = paket.subsidiDP || 0;
-    r.innerHTML = `<div class="leasing-card">
-      <div class="leasing-name">${leasing} – ${model} ${type}</div>
-      <div class="detail-row"><span>OTR</span><span>${this.fRupiah(otr)}</span></div>
-      <div class="detail-row" style="color:#DC2626;"><span>Total Discount</span><span>-${this.fRupiah(totalDiscount)}</span></div>
-      <div class="detail-row"><span>TDP Dealer</span><span>${this.fRupiah(tdp)}</span></div>
-      ${subsidiDP > 0 ? `<div class="detail-row" style="color:#059669;"><span>Subsidi DP</span><span>-${this.fRupiah(subsidiDP)}</span></div>` : ''}
-      <div class="highlight" style="background:#ECFDF5; border-left:4px solid #16A34A;">
-        <div class="highlight-row"><span class="highlight-label">💰 DP Bayar</span><span class="highlight-value" style="color:#16A34A; font-size:1.2rem;">${this.fRupiah(dpInput)}</span></div>
-      </div>
-      <div class="highlight" style="background:#EFF6FF; border-left:4px solid #005BAC;">
-        <div class="highlight-row"><span class="highlight-label">📅 Angsuran/Bulan</span><span class="highlight-value" style="color:#005BAC;">${this.fRupiah(angsuranBaru)}</span></div>
-      </div>
-      <div class="highlight" style="background:#FFF7ED; border-left:4px solid #D97706;">
-        <div class="highlight-row"><span class="highlight-label">⏳ Tenor</span><span class="highlight-value" style="color:#D97706;">${tenor} Bulan</span></div>
-      </div>
-      <div class="detail-row" style="color:#059669; margin-top:0.3rem;"><span>Penurunan Angsuran</span><span>-${this.fRupiah(penurunan)}</span></div>
-      <div class="detail-row" style="font-weight:600; margin-top:0.4rem;"><span>Total Investasi</span><span>${this.fRupiah(totalInvestasi)}</span></div>
-      <div style="font-size:0.6rem; margin-top:0.5rem; color:#64748B;">Rumus: ${leasing === 'ADIRA' ? 'Faktor Leasing' : leasing === 'MUF' ? 'Persentase Pokok' : 'Proporsional'}</div>
-    </div>`;
-    this.addKreditHistory({ model, type, leasing, tenor, dpBayar: dpInput, angsuran: angsuranBaru, totalInvestasi });
+    const leasing=$('manual-leasing-select')?.value, model=$('manual-model')?.value, type=$('manual-type')?.value;
+    const r=$('manual-result'); if (!r) return;
+    const t=Number($('manual-tenor')?.value), nik=$('manual-nik-dropdown')?.value;
+    const pd=this.db.priceIndex[model+'|'+type];
+    if (!leasing || !pd || !t) { r.innerHTML=''; return; }
+    const pk=this.db.leasingIndex[[leasing,model,type,t].join('|')]||[];
+    const no = '<div class="leasing-card">Belum tersedia untuk varian dan tenor ini.</div>';
+    r.innerHTML = pk.length ? pk.map(p=>this.creditCard(p,pd,nik,{
+      discount:$('manual-discount')?.checked,subsidy:$('manual-subsidy')?.checked
+    }).html).join('') : no;
   },
 
   // ---------- STOCK ----------
@@ -1199,8 +1126,8 @@ const APP = {
     const stockInfo = this.state.stockUnits.length ? `${this.state.stockUnits.length} unit (${this.state.stockDate})` : 'Kosong';
     const info = $('setting-info');
     if (info) info.innerHTML = `<div class="card"><h3>⚙️ Setting</h3>
-      <p>Versi: v2.5</p>
-      <p>Pricelist: Agustus 2026</p>
+      <p>Versi: Desember 2026</p>
+      <p>Pricelist: ${PERIOD}</p>
       <p>Stok: ${stockInfo}</p>
       <p>Favorit: ${this.state.favorites.length}</p>
       <p>Riwayat Simulasi: ${this.state.kreditHistory.length}</p>
@@ -1211,7 +1138,7 @@ const APP = {
   },
 
   clearCache() {
-    localStorage.removeItem("suzuki_hub_state");
+    localStorage.removeItem("suzuki_hub_state_dec2026");
     this.state.stockUnits = []; this.state.favorites = []; this.state.recentViews = []; this.state.kreditHistory = [];
     this.state.stockDate = null; this.state.stockIndex = null; this.state.importTime = 0;
     window.location.reload();

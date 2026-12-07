@@ -643,3 +643,15 @@ label:first-of-type {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Desember: status paket mudah dipindai di layar kecil */
+.data-note { color:#435875; font-size:.85rem; line-height:1.5; margin:.5rem 0; }
+.credit-notice { padding:.75rem .9rem; background:#eef5fd; border-radius:10px; }
+.check-line { display:flex; align-items:flex-start; gap:.6rem; margin:.7rem 0; line-height:1.45; font-size:.86rem; }
+.check-line.hidden { display:none; }
+.check-line input[type=checkbox] { appearance:auto; flex:0 0 auto; width:1.05rem; height:1.05rem; margin:.13rem 0 0; padding:0; }
+.availability { display:flex; justify-content:space-between; gap:1rem; padding:.48rem 0; border-bottom:1px solid #e2e8f0; font-size:.86rem; }
+.availability:last-child { border-bottom:0; }
+.availability span { color:#435875; }
+.leasing-card .detail-row { gap:.65rem; }
+.leasing-card .detail-row strong { text-align:right; }
