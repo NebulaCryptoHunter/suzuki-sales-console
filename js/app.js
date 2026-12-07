@@ -87,7 +87,7 @@ const PAGE_HEADERS = {
   pricelist: { icon:'📋', title:'Pricelist', subtitle:'OTR dan promo 5–31 Desember 2026' },
   kredit:   { icon:'💳', title:'Simulasi Kredit', subtitle:'Perbandingan & Kalkulator' },
   stock:    { icon:'📦', title:'Stock Unit', subtitle:'Cek Ketersediaan Unit' },
-  setting:  { icon:'⚙️', title:'Setting', subtitle:'Versi Desember 2026' }
+  setting:  { icon:'⚙️', title:'Pengaturan', subtitle:'Informasi aplikasi' }
 };
 
 // ========== UTILITY ==========
@@ -1348,16 +1348,18 @@ const APP = {
   initSetting() {
     const stockInfo = this.state.stockUnits.length ? `${this.state.stockUnits.length} unit (${this.state.stockDate})` : 'Kosong';
     const info = $('setting-info');
-    if (info) info.innerHTML = `<div class="card"><h3>⚙️ Setting</h3>
-      <p>Versi: Desember 2026</p>
-      <p>Pricelist: ${PERIOD}</p>
-      <p>Stok: ${stockInfo}</p>
-      <p>Favorit: ${this.state.favorites.length}</p>
-      <p>Simulasi disalin (sesi ini): ${this.state.kreditHistory.length}</p>
-      <p><strong>Dikembangkan oleh:</strong> Heru Prasetyo</p>
-      <p><strong>Perusahaan:</strong> PT Sunmotor Indosentra Trada Semarang</p>
-      <button class="btn-outline btn-sm btn-block" onclick="APP.clearCache()">🗑️ Hapus Cache & Reset</button>
-    </div>`;
+    if (info) info.innerHTML = `<div class="sales-page-intro"><span class="quote-kicker">PENGATURAN</span><h2>Informasi aplikasi</h2></div>
+      <dl class="settings-facts">
+        <div><dt>Versi data</dt><dd>Desember 2026</dd></div>
+        <div><dt>Periode OTR</dt><dd>${PERIOD}</dd></div>
+        <div><dt>Stok di sesi ini</dt><dd>${stockInfo}</dd></div>
+        <div><dt>Favorit di sesi ini</dt><dd>${this.state.favorites.length}</dd></div>
+        <div><dt>Simulasi disalin</dt><dd>${this.state.kreditHistory.length}</dd></div>
+        <div><dt>Pengembang</dt><dd>Heru Prasetyo</dd></div>
+      </dl>
+      <p class="sales-company"><strong>Perusahaan</strong><br>PT Sunmotor Indosentra Trada Semarang</p>
+      <div class="settings-reset"><div><strong>Reset aplikasi</strong><p class="data-note">Hapus preferensi, stok sementara, dan riwayat sesi di perangkat ini.</p></div>
+      <button type="button" class="btn-outline btn-sm" onclick="APP.clearCache()">Reset aplikasi</button></div>`;
   },
 
   clearCache() {

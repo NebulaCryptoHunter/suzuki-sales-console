@@ -9,7 +9,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-credit-design">
+  <link rel="stylesheet" href="css/style.css?v=20261207-cockpit">
 </head>
 <body>
   <!-- ========== HEADER ========== -->
@@ -58,25 +58,31 @@
         <div class="sales-kicker"><span></span>Info Penjualan</div>
         <h1 id="sales-hero-title">Harga &amp; Kredit<br>Suzuki</h1>
         <p>Cek stok dan bandingkan cicilan.</p>
-        <div class="sales-period">OTR 5–31 Des 2026</div>
+        <div class="sales-period"><span aria-hidden="true"></span>OTR 5–31 Des 2026</div>
       </div>
-      <svg class="sales-gauge" viewBox="0 0 174 188" aria-hidden="true" focusable="false">
-        <defs><pattern id="gauge-grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#74B8FF" opacity=".45"/></pattern></defs>
-        <rect width="174" height="188" fill="url(#gauge-grid)"/>
-        <g fill="none" stroke-linecap="round">
-          <path d="M26 133a65 65 0 1 1 120 0" stroke="#78B8F2" opacity=".48"/>
-          <path d="M31 132a60 60 0 1 1 110 0" stroke="#A1D2FF" opacity=".58"/>
-          <path d="M38 128a52 52 0 1 1 96 0" stroke="#81B9EF" opacity=".35"/>
-          <path d="M19 110a69 69 0 0 1 113-62" stroke="#7CC6FF" stroke-width="2.5"/>
-          <path d="M137 52a68 68 0 0 1 17 60" stroke="#FB858D" stroke-width="2.5"/>
-          <circle cx="86" cy="106" r="58" stroke="#C9EAFF" stroke-width="3" stroke-dasharray=".5 10" stroke-dashoffset="5" opacity=".82"/>
-          <path d="M86 106l25-28" stroke="#E3F3FF" stroke-width="2.5"/>
-          <path d="M62 141h48M72 149h28" stroke="#7EBBF4" opacity=".62"/>
-        </g><circle cx="86" cy="106" r="4.7" fill="#FFA2A7"/>
+      <svg class="sales-gauge sales-cockpit" viewBox="0 0 285 185" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="cockpit-line" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#B5EDFF"/><stop offset=".62" stop-color="#61C5FF"/><stop offset="1" stop-color="#258DFF"/></linearGradient>
+          <radialGradient id="cockpit-halo"><stop stop-color="#398DF9" stop-opacity=".48"/><stop offset="1" stop-color="#398DF9" stop-opacity="0"/></radialGradient>
+          <pattern id="cockpit-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0v12" fill="none" stroke="#70B7FF" opacity=".16" stroke-width=".6"/></pattern>
+        </defs>
+        <ellipse cx="167" cy="102" rx="119" ry="75" fill="url(#cockpit-halo)"/>
+        <path d="M61 20h197v132H61z" fill="url(#cockpit-grid)"/>
+        <g fill="none" stroke="#65B6FF">
+          <ellipse cx="158" cy="118" rx="109" ry="41" opacity=".35"/><ellipse cx="158" cy="118" rx="125" ry="53" opacity=".18"/>
+          <path d="M62 43V26h19m172 16V26h-19M63 141v16h19m169-16v16h-19M81 54h27m103 83h23" opacity=".67" stroke-linecap="round"/>
+          <path d="M9 131h55m-44 8h36m175-78h48m-36 7h28" opacity=".58" stroke-linecap="round"/>
+        </g>
+        <g fill="none" stroke="url(#cockpit-line)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+          <path fill="#0B2D57" fill-opacity=".83" d="M71 120l3-14q2-7 9-8l22-5 21-20q6-5 16-5h38q13 0 18 6l17 19 23 5q9 2 12 9l4 13h-17a16 16 0 0 0-32 0h-70a16 16 0 0 0-32 0H71Z"/>
+          <path d="M111 94l18-17q5-4 12-4h32q14 0 19 7l13 14H111zM156 74v18m-4 7v14m27-13h9m-51 0h10M75 108h14l10-4m132-2 14 5M134 115h68" opacity=".81"/>
+          <circle cx="119" cy="120" r="11"/><circle cx="221" cy="120" r="11"/><circle cx="119" cy="120" r="4" opacity=".7"/><circle cx="221" cy="120" r="4" opacity=".7"/>
+        </g>
+        <path d="M243 106h9m-43 38h34" stroke="#FF7081" stroke-width="2" stroke-linecap="round"/><path d="M72 144h64m12 0h47" stroke="#79CDFF" stroke-width="1.5" stroke-linecap="round" opacity=".72"/>
       </svg>
     </section>
     <section class="sales-shortcuts" aria-labelledby="sales-shortcut-title">
-      <h2 id="sales-shortcut-title">Akses cepat</h2>
+      <div class="sales-section-label"><h2 id="sales-shortcut-title">Akses cepat</h2><span>4 MENU</span></div>
       <div class="sales-grid">
         <button type="button" class="sales-tile sales-blue" onclick="APP.navigateTo('pricelist')">
           <span class="sales-tile-top"><span class="sales-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></span><span class="sales-arrow" aria-hidden="true">→</span></span>
@@ -119,22 +125,12 @@
   <!-- Pricelist -->
   <template id="tpl-pricelist">
     <div class="card filter-card accent-blue">
-      <div class="filter-heading"><span class="quote-kicker">PRICELIST DESEMBER</span><h2>Pilih kendaraan</h2></div>
-      <label for="cat-select">Kategori</label>
-      <select id="cat-select" onchange="APP.loadModels()">
-        <option value="">-- Pilih Kategori --</option>
-      </select>
-      <label>Model</label>
-      <select id="model-select" onchange="APP.loadTypes()" disabled>
-        <option value="">-- Pilih Model --</option>
-      </select>
-      <label>Tipe</label>
-      <select id="type-select" onchange="APP.showPriceAndStock()" disabled>
-        <option value="">-- Pilih Type --</option>
-      </select>
-      <div id="nik-selector" class="hidden">
-        <label>NIK</label>
-        <select id="nik-dropdown" onchange="APP.updatePriceDisplay()" disabled></select>
+      <div class="filter-heading sales-page-intro"><span class="quote-kicker">DAFTAR HARGA</span><h2>Pilih kendaraan</h2><p>Lihat harga nett sesuai tipe dan NIK.</p></div>
+      <div class="sales-form-grid">
+        <div><label for="cat-select">Kategori</label><select id="cat-select" onchange="APP.loadModels()"><option value="">Pilih kategori</option></select></div>
+        <div><label for="model-select">Model</label><select id="model-select" onchange="APP.loadTypes()" disabled><option value="">Pilih model</option></select></div>
+        <div><label for="type-select">Tipe</label><select id="type-select" onchange="APP.showPriceAndStock()" disabled><option value="">Pilih tipe</option></select></div>
+        <div id="nik-selector" class="hidden"><label for="nik-dropdown">NIK</label><select id="nik-dropdown" onchange="APP.updatePriceDisplay()" disabled></select></div>
       </div>
     </div>
     <div id="price-display" class="card price-quote hidden">
@@ -155,23 +151,24 @@
     <!-- Panel Paket -->
     <div class="tab-panel hidden" id="panel-paket">
       <div class="card accent-green">
-        <label>Kategori</label>
+        <div class="sales-page-intro"><span class="quote-kicker">PAKET LEASING</span><h2>Pilih kendaraan &amp; tenor</h2></div>
+        <label for="kredit-cat-paket">Kategori</label>
         <select id="kredit-cat-paket" onchange="APP.loadKreditModelsPaket()">
           <option value="">-- Pilih Kategori --</option>
         </select>
-        <label>Model</label>
+        <label for="kredit-model-paket">Model</label>
         <select id="kredit-model-paket" onchange="APP.loadKreditTypesPaket()" disabled>
           <option value="">-- Pilih Model --</option>
         </select>
-        <label>Tipe</label>
+        <label for="kredit-type-paket">Tipe</label>
         <select id="kredit-type-paket" onchange="APP.onKreditTypeChangePaket()" disabled>
           <option value="">-- Pilih Type --</option>
         </select>
         <div id="kredit-nik-selector-paket" class="hidden">
-          <label>NIK</label>
+          <label for="kredit-nik-dropdown-paket">NIK</label>
           <select id="kredit-nik-dropdown-paket" onchange="APP.showAllLeasingResult()" disabled></select>
         </div>
-        <label>Tenor</label>
+        <label for="kredit-tenor-paket">Tenor</label>
         <select id="kredit-tenor-paket" onchange="APP.showAllLeasingResult()" disabled>
           <option value="">-- Pilih Tenor --</option>
           <option value="12">12 Bulan</option>
@@ -193,6 +190,7 @@
     <!-- Panel Manual -->
     <div class="tab-panel hidden" id="panel-manual">
       <div class="card accent-green manual-quick">
+        <div class="sales-page-intro"><span class="quote-kicker">KALKULATOR MANUAL</span><h2>Hitung dari DP Bayar</h2></div>
         <label for="manual-leasing-select">Leasing</label>
         <select id="manual-leasing-select" onchange="APP.onManualLeasingChange()"></select>
         <p id="manual-no-data" class="data-note" aria-live="polite"></p>
@@ -233,12 +231,13 @@
   <!-- Stock -->
   <template id="tpl-stock">
     <div class="card accent-orange">
-      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('stock-file').click()">
-        <div style="font-size:1.8rem;">📄</div>
-        <p style="font-weight:600;">Muat Excel Stok</p>
-        <p style="font-size:0.7rem;color:#64748B;">Pilih atau seret file Excel</p>
-        <p class="data-note">File dibaca di perangkat ini. Stok perlu dimuat ulang setelah aplikasi ditutup atau disegarkan.</p>
-      </div>
+      <div class="sales-page-intro"><span class="quote-kicker">STOK UNIT</span><h2>Muat daftar stok</h2></div>
+      <button type="button" class="upload-zone sales-upload" id="upload-zone" onclick="document.getElementById('stock-file').click()" aria-describedby="stock-privacy">
+        <span class="sales-upload-icon"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span>
+        <strong>Pilih atau seret file Excel</strong>
+        <small>.xlsx atau .xls</small>
+      </button>
+      <p id="stock-privacy" class="data-note sales-stock-note">File hanya dibaca di perangkat ini. Muat lagi setelah aplikasi ditutup atau disegarkan.</p>
       <input type="file" id="stock-file" accept=".xlsx,.xls" onchange="APP.handleStockUpload(this)" style="display:none;">
       <div id="upload-status" style="margin-top:0.4rem;"></div>
       <div id="upload-progress-container" class="progress-container hidden">
@@ -253,7 +252,7 @@
         <div id="progress-label" style="font-size:0.7rem;text-align:center;margin-top:0.2rem;"></div>
       </div>
       <div id="import-summary-container"></div>
-      <button class="btn-outline btn-sm" style="margin-top:0.5rem;" onclick="APP.downloadTemplate()">📥 Download Template Excel</button>
+      <button class="btn-outline btn-sm" style="margin-top:0.5rem;" onclick="APP.downloadTemplate()">Unduh template Excel</button>
     </div>
     <div id="stock-summary" class="hidden"></div>
     <div id="stock-filters" class="hidden card accent-orange">
@@ -279,6 +278,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-credit-design"></script>
+  <script src="js/app.js?v=20261207-cockpit"></script>
 </body>
 </html>
