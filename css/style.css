@@ -854,3 +854,13 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
  .sales-tile-icon svg{width:14px;height:14px}
  .container[data-page="dashboard"] .install-panel{margin-top:.40rem}
 }
+
+/* Custom DP stays grouped with its threshold and matching table package. */
+.manual-dp-box{margin-top:.72rem;padding:.68rem .72rem;border:1px solid #dbe8f4;border-radius:.7rem;background:#f5f9fe}
+.manual-dp-box.hidden,.manual-dp-box .hidden{display:none}
+.manual-dp-box .data-note{margin:.34rem 0 0}
+#manual-confirmed-box{margin-top:.63rem}
+.manual-dp-summary{padding:.52rem .65rem;border:1px solid #d9e5ef;border-left:3px solid #176295;border-radius:.5rem;color:#153653;background:#f5f9ff;margin:.48rem 0;font-size:.83rem}
+.manual-dp-summary .data-note{margin:.25rem 0}
+.manual-dp-warning{background:#fff8ed;border-left-color:#b44f12;color:#79340d}
+.manual-ref-title{font-size:.85rem;margin:.63rem 0 .2rem;color:#254662}

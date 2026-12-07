@@ -8,7 +8,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-pilarmaster">
+  <link rel="stylesheet" href="css/style.css?v=20261207-manualdp">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -148,7 +148,7 @@
   <template id="tpl-kredit">
     <div class="tab-nav">
       <button class="tab-btn" id="tab-btn-paket" onclick="APP.switchKreditTab('paket')">Perbandingan Leasing</button>
-      <button class="tab-btn" id="tab-btn-manual" onclick="APP.switchKreditTab('manual')">Hitung DP Bayar</button>
+      <button class="tab-btn" id="tab-btn-manual" onclick="APP.switchKreditTab('manual')">Kalkulator Manual</button>
     </div>
 
     <p class="data-note credit-notice"><strong>OTR 5–31 Desember 2026</strong><span>Paket referensi hanya untuk varian dan OTR yang cocok. Konfirmasi ulang ke leasing sebelum penawaran.</span></p>
@@ -215,13 +215,13 @@
           </select>
           <div id="manual-nik-selector" class="hidden">
             <label>NIK</label>
-            <select id="manual-nik-dropdown" onchange="APP.hitungManualPerLeasing()" disabled></select>
+            <select id="manual-nik-dropdown" onchange="APP.manualContextChanged()" disabled></select>
           </div>
-          <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.hitungManualPerLeasing()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
-          <label id="manual-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.hitungManualPerLeasing()"><span><strong id="manual-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; potongan belum masuk paket.</small></span></label>
-          <p class="data-note">DP Bayar = TDP acuan dari tabel dikurangi potongan yang sudah dikonfirmasi dan belum masuk paket. Untuk DP di luar tabel, mintalah hitungan baru dari leasing.</p>
+          <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.manualContextChanged()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
+          <label id="manual-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.manualContextChanged()"><span><strong id="manual-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; potongan belum masuk paket.</small></span></label>
+          <p class="data-note">DP Bayar = TDP acuan dari tabel dikurangi potongan yang sudah dikonfirmasi dan belum masuk paket.</p>
           <label>Tenor</label>
-          <select id="manual-tenor" onchange="APP.hitungManualPerLeasing()">
+          <select id="manual-tenor" onchange="APP.manualContextChanged()">
             <option value="">-- Pilih Tenor --</option>
             <option value="12">12 Bulan</option>
             <option value="24">24 Bulan</option>
@@ -231,6 +231,15 @@
           <option value="72">72 Bulan (referensi BCA ×71)</option>
           <option value="96">96 Bulan (referensi BCA ×95)</option>
           </select>
+          <div class="manual-dp-box hidden" id="manual-dp-box">
+            <label for="manual-dp">Masukkan DP Bayar (Rp)</label>
+            <input type="text" id="manual-dp" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Contoh: 30.000.000" aria-describedby="manual-dp-min" oninput="APP.onManualAmount(this, true)">
+            <p id="manual-dp-min" class="data-note" aria-live="polite"></p>
+            <div id="manual-confirmed-box" class="hidden">
+              <label for="manual-confirmed-cicilan">Cicilan baru dari leasing (Rp/bulan)</label>
+              <input type="text" id="manual-confirmed-cicilan" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Opsional, isi jika sudah dikonfirmasi" oninput="APP.onManualAmount(this, false)">
+            </div>
+          </div>
           <div id="manual-result" style="margin-top:0.5rem;"></div>
         </div>
       </div>
@@ -285,6 +294,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-leasing2"></script>
+  <script src="js/app.js?v=20261207-manualdp"></script>
 </body>
 </html>
