@@ -1074,3 +1074,17 @@ body:has(.container[data-page="dashboard"]) #footer-stock-info{margin-inline:aut
 /* Keep the credit and footer immediately after short screens, not at the viewport edge. */
 .container:is([data-page="pricelist"],[data-page="kredit"],[data-page="stock"],[data-page="setting"]){flex:0 0 auto}
 body:has(.container:is([data-page="pricelist"],[data-page="kredit"],[data-page="stock"],[data-page="setting"])) .footer{position:static;min-height:0;gap:.28rem;padding:.4rem max(.72rem,calc((100% - 856px)/2));padding-bottom:max(.4rem,env(safe-area-inset-bottom))}
+
+/* Original Fronx product cutout, kept clear of the hero copy. */
+.sales-hero:has(.sales-vehicle) .sales-hero-copy{max-width:57%}
+.sales-vehicle{position:absolute;inset:auto max(.34rem,2.5%) 50% auto;transform:translateY(50%);width:clamp(120px,46%,350px);margin:0;text-align:center;pointer-events:none;z-index:0}
+.sales-vehicle img{width:100%;height:auto;display:block;filter:drop-shadow(0 7px 10px #020b1b93)}
+.sales-vehicle figcaption{position:relative;display:block;margin-top:-.2rem;color:#d8eeff;font-size:.62rem;font-weight:800;letter-spacing:.16em;line-height:1}
+@media(max-width:540px){
+ .sales-vehicle{right:.37rem;width:44%;min-width:0}
+ .sales-vehicle figcaption{font-size:.52rem}
+}
+@media(max-width:355px){
+ .sales-vehicle{right:.21rem;width:43%}
+ .sales-hero:has(.sales-vehicle) .sales-hero-copy{max-width:59%}
+}
