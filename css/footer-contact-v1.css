@@ -11,3 +11,7 @@ body:has(.container[data-page="dashboard"]) .footer .developer-wa{color:#98e9c5}
 .footer .developer-contact:hover{text-decoration-thickness:2px}
 .footer .developer-contact:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:.2rem}
 @media(max-width:365px){.footer .developer-logo-row{gap:.19rem}.footer .developer-contact{font-size:.65rem}.footer .developer-wa svg{width:11px;height:11px}.footer .developer-owner .developer-person{font-size:.71rem}}
+
+.header .sales-brand-copy .sales-site-link{display:inline-block;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.header .sales-brand-copy .sales-site-link:hover{color:#fff}
+.header .sales-brand-copy .sales-site-link:focus-visible{outline:2px solid #afdafa;outline-offset:3px;border-radius:2px}
