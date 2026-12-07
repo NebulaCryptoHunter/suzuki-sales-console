@@ -951,3 +951,35 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
 /* The updated wide lockup stays readable without competing with Suzuki's identity. */
 .footer .developer-original{width:clamp(104px,38vw,150px);height:auto;border-radius:.32rem}
 @media(max-width:390px){.footer .developer-mark{font-size:.67rem;gap:.29rem}}
+
+/* Sales Console credit view only: lead with the two numbers needed for a quote. */
+#panel-manual .manual-quick{border-top-color:#165186}
+.manual-quick .manual-dp-box{background:#edf4fc;border:1px solid #cadbee;border-radius:14px;padding:.58rem .68rem}
+.manual-quick .manual-dp-box label{color:#133b64;font-size:.82rem;font-weight:750}
+.manual-quick .manual-dp-box input{margin-bottom:.12rem;font-weight:700;font-variant-numeric:tabular-nums}
+.manual-simple-result,.quote-grid .leasing-card,.manual-extra .leasing-card{border:1px solid #cbd9e8;border-radius:16px;padding:.63rem;background:#fff;box-shadow:0 8px 21px #18375613}
+.manual-simple-result .manual-result-kicker{display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin:-.63rem -.63rem 0;padding:.62rem .69rem .2rem;border-radius:15px 15px 0 0;background:linear-gradient(108deg,#0b2849,#124e80);color:#d8eaff;letter-spacing:.095em;font-size:.67rem}
+.manual-result-kicker span{padding:.17rem .42rem;border:1px solid #ffffff55;border-radius:99px;background:#ffffff1c;color:#fff;letter-spacing:0}
+.manual-simple-result .manual-sheet-head{margin:0 -.63rem .62rem;padding:.1rem .69rem .64rem;align-items:flex-end;gap:.35rem;background:linear-gradient(108deg,#0b2849,#124e80)}
+.manual-simple-result .manual-sheet-head span{color:#e5f1ff;font-size:.67rem}
+.manual-simple-result .manual-sheet-head h3{color:#fff;font-size:clamp(.96rem,4vw,1.26rem);font-weight:780}
+.manual-meta{flex-shrink:0}
+:is(.quote-grid,.manual-extra) .credit-card-banner{margin:-.63rem -.63rem .61rem;padding:.58rem .69rem .55rem;border-radius:15px 15px 0 0;background:linear-gradient(110deg,#0b2849,#124e80)}
+.credit-card-banner .quote-title{color:#fff;margin:.33rem 0 .1rem;line-height:1.18}
+.credit-card-banner .quote-source{color:#e2eefb;margin:.14rem 0 0}
+.quote-card[data-lender] .credit-card-banner .quote-intro .quote-chip{color:#fff;background:#ffffff25;border:1px solid #ffffff3e}
+.manual-key-metrics,.quote-card .credit-metrics{gap:.43rem;margin:.03rem 0 .60rem}
+.manual-key-metrics>[data-tone],.quote-card .credit-metric:is(.credit-metric--dp,.credit-metric--installment){padding:.52rem .28rem;min-height:60px;border-radius:999px;text-align:center;display:grid;place-content:center;gap:.12rem}
+.manual-key-metrics>[data-tone="dp"],.quote-card .credit-metric.credit-metric--dp{color:#fff;background:linear-gradient(135deg,#1b5fbc,#123e85);border-color:#1b5fbc}
+.manual-key-metrics>[data-tone="installment"],.quote-card .credit-metric.credit-metric--installment{color:#fff;background:linear-gradient(135deg,#14755d,#075240);border-color:#14755d}
+.manual-key-metrics>[data-tone] span,.quote-card .credit-metric span{color:inherit;font-size:.69rem;font-weight:650;line-height:1.15}
+.manual-key-metrics>[data-tone] strong,.quote-card .credit-metric strong{color:inherit;font-size:clamp(.87rem,3.75vw,1.22rem);letter-spacing:-.035em;line-height:1.15}
+.manual-key-metrics>[data-tone] small{color:#e0fff2;font-size:.62rem}
+.manual-money-lines,.credit-card-money-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;padding:1px;background:#dce6ef;border:0;border-radius:10px;overflow:hidden;margin:.15rem 0 .47rem}
+.manual-simple-result .manual-money-lines .detail-row,.quote-card .credit-card-money-lines .detail-row{margin:0;display:grid;justify-content:start;gap:.14rem;padding:.34rem .48rem;background:#f5f8fc;color:#344e68;min-width:0;border:0;font-size:.69rem;line-height:1.18}
+:is(.manual-money-lines,.credit-card-money-lines) .detail-row strong{color:#1a3049;text-align:left;font-size:.78rem;overflow-wrap:anywhere}
+.manual-simple-result .manual-total-line,.quote-card .payment-total{padding:.24rem 0 0}
+.manual-simple-result .manual-extra summary,.quote-card .payment-details summary{padding:.45rem 0 .18rem}
+button.copy-credit{min-height:44px;width:100%;margin:.49rem 0 0;border:1px solid #1d5784;border-radius:11px;color:#124b7b;font-weight:740;background:#eef5fc}
+button.copy-credit:hover{background:#dceafb}
+@media(max-width:355px){.manual-simple-result .manual-sheet-head{flex-wrap:nowrap}.manual-meta{white-space:normal;text-align:right;max-width:5.1rem}.manual-key-metrics>[data-tone] strong,.quote-card .credit-metric strong{font-size:.82rem}}

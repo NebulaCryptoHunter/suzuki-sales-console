@@ -763,16 +763,17 @@ const APP = {
 
     return {
       c, deductions, html: `<section class="leasing-card quote-card" data-lender="${p.leasing}">
-      <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
-      <h3 class="quote-title">${p.program}</h3>
-      <p class="quote-source">${source} <span aria-hidden="true">·</span> ${scheme}</p>
-      <div class="credit-card-money-lines">${this.creditMoneyLines(pd,nik,deductions,p.tdp)}</div>
+      <div class="credit-card-banner">
+        <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
+        <h3 class="quote-title">${p.program}</h3>
+        <p class="quote-source">${source} <span aria-hidden="true">·</span> ${scheme}</p>
+      </div>
       <div class="credit-metrics">
         <div class="credit-metric credit-metric--dp"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div>
         <div class="credit-metric credit-metric--installment"><span>${p.angsuranAkhir ? 'Angsuran 1–11' : 'Cicilan / bulan'}</span><strong>${this.fRupiah(p.angsuran)}</strong></div>
       </div>`
       + (p.angsuranAkhir ? this.creditLine('Angsuran terakhir (ke-12)',this.fRupiah(p.angsuranAkhir)) : '')
-      + `<div class="payment-total">${this.creditLine('Total investasi',this.fRupiah(c?.total))}</div>
+      + `<div class="credit-card-money-lines">${this.creditMoneyLines(pd,nik,deductions,p.tdp)}</div><div class="payment-total">${this.creditLine('Total investasi',this.fRupiah(c?.total))}</div>
       <details class="payment-details"><summary>Rincian perhitungan</summary>`
       + '<p class="data-note">' + first + '</p>'
       + (sub ? '<p class="data-note">Potongan DP SUFI otomatis sesuai syarat SKPK dan faktur Desember 2026.</p>' : '')
@@ -869,13 +870,13 @@ const APP = {
       const noKnownSchedule=p.leasing==='BCA'&&!sch;
       const safeEstimate=exact?'Sesuai tabel':'Estimasi';
       let display='<div class="manual-sheet-head"><div><span>Tipe</span><h3>'+p.model+' '+p.type+'</h3></div>'
-        +'<span class="manual-meta">'+leasing+' · '+t+' bulan</span></div>'
-        +'<div class="manual-money-lines">'+this.creditMoneyLines(pd,nik,card.deductions,tdp)+'</div>';
+        +'<span class="manual-meta">'+leasing+' · '+t+' bulan</span></div>';
       display+='<div class="manual-key-metrics" role="status"><div data-tone="dp"><span>DP Bayar</span><strong>'+this.fRupiah(dp)+'</strong></div>'
         +'<div data-tone="installment"><span>'+(last?'Angsuran 1–'+count:exact?'Angsuran':'Estimasi angsuran')+'</span><strong>'+this.fRupiah(monthly)+'</strong>'
         +(monthly!=null?'<small>per bulan</small>':'')+'</div></div>';
       if(last)display+=this.creditLine('Angsuran ke-'+p.tenor+(exact?'':' (estimasi)'),this.fRupiah(last));
       if(noKnownSchedule)display+=this.creditLine('Jadwal tercantum','× '+count);
+      display+='<div class="manual-money-lines">'+this.creditMoneyLines(pd,nik,card.deductions,tdp)+'</div>';
       display+='<div class="manual-total-line">'+this.creditLine(exact?'Total investasi':'Total investasi (estimasi)',this.fRupiah(total))+'</div>';
       const details=(!exact?'<p class="data-note">Simulasi, bukan penawaran leasing.</p>':'')
         +(noKnownSchedule?'<p class="data-note">BCA belum mencantumkan apakah angsuran pertama termasuk TDP. Total tidak diasumsikan.</p>':'')
@@ -883,7 +884,7 @@ const APP = {
         +(!exact&&!last&&monthly!=null?'<p class="data-note">'+plan.method+': angsuran tabel × (OTR − TDP hitung) ÷ (OTR − TDP tabel).</p>':'')
         +(monthly==null?'<p class="data-note">DP ini di luar rentang estimasi dari paket tabel.</p>':'')
         +(sufi?'<p class="data-note">Potongan SUFI otomatis sesuai syarat SKPK dan faktur Desember 2026.</p>':'');
-      return '<section class="manual-simple-result"><p class="manual-result-kicker">HASIL KREDIT · '+safeEstimate+'</p>'+display
+      return '<section class="manual-simple-result"><p class="manual-result-kicker">HASIL KREDIT <span>'+safeEstimate+'</span></p>'+display
         +'<details class="manual-extra"><summary>Rincian & paket acuan</summary>'+details+card.html+'</details></section>';
     };
     r.innerHTML=plan.state==='exact'?plan.cards.map(x=>render(x,true)).join(''):render(plan.ref,false);
