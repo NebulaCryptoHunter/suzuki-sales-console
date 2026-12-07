@@ -211,7 +211,7 @@
           </div>
           <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.hitungManualPerLeasing()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
           <label id="manual-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.hitungManualPerLeasing()"><span><strong id="manual-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; potongan belum masuk paket.</small></span></label>
-          <p class="data-note">Potongan hanya mengubah bayar pertama. Untuk DP di luar paket dan cicilan baru, gunakan penawaran tertulis dari leasing.</p>
+          <p class="data-note">DP Bayar = TDP acuan dari tabel dikurangi potongan yang sudah dikonfirmasi dan belum masuk paket. Untuk DP di luar tabel, mintalah hitungan baru dari leasing.</p>
           <label>Tenor</label>
           <select id="manual-tenor" onchange="APP.hitungManualPerLeasing()">
             <option value="">-- Pilih Tenor --</option>
@@ -277,6 +277,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-nav1"></script>
+  <script src="js/app.js?v=20261207-audit1"></script>
 </body>
 </html>

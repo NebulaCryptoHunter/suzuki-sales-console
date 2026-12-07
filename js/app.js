@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-dec3';
+const VERSION = '20261207-audit1';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -679,6 +679,10 @@ const APP = {
     const sub = opt.subsidy ? eligible : 0;
     const c = calcCredit(p,d || 0,sub);
     const scheme = p.skema === 'FIFTY' ? 'ADDB' : p.skema === 'BELUM DIKONFIRMASI' ? 'Skema belum dikonfirmasi' : p.skema;
+    const first = p.skema === 'ADDM' ? 'Angsuran pertama sudah termasuk dalam TDP.'
+      : (p.skema === 'ADDB' || p.skema === 'FIFTY') ? 'Angsuran pertama dibayar terpisah dari TDP.'
+      : 'Tabel tidak menjelaskan apakah angsuran pertama termasuk TDP.';
+
     return {
       c, html: `<section class="leasing-card quote-card">
       <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
@@ -692,7 +696,8 @@ const APP = {
       + `<div class="payment-total">${this.creditLine('Total pembayaran',this.fRupiah(c?.total))}</div>
       <details class="payment-details"><summary>Rincian perhitungan</summary>`
       + this.creditLine('OTR Desember',this.fRupiah(pd.otr))
-      + this.creditLine('Bayar pertama dari tabel',this.fRupiah(p.tdp))
+      + this.creditLine('TDP acuan (tabel leasing)',this.fRupiah(p.tdp))
+      + '<p class="data-note">' + first + '</p>'
       + (d ? this.creditLine('Potongan dealer','−' + this.fRupiah(d)) : '')
       + (sub ? this.creditLine('Potongan DP SUFI','−' + this.fRupiah(sub)) : '')
       + (opt.discount && conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')

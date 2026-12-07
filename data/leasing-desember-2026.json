@@ -3446,45 +3446,6 @@
   },
   {
     "leasing": "ADIRA",
-    "model": "New Carry PU LTD",
-    "type": "WD AC PS",
-    "otr": 212900000,
-    "tdp": 53230000,
-    "angsuran": 6186000,
-    "tenor": 36,
-    "jumlahAngsuran": 36,
-    "skema": "ADDB",
-    "program": "Low DP",
-    "periode": "November 2026"
-  },
-  {
-    "leasing": "ADIRA",
-    "model": "New Carry PU LTD",
-    "type": "WD AC PS",
-    "otr": 212900000,
-    "tdp": 53230000,
-    "angsuran": 5108000,
-    "tenor": 48,
-    "jumlahAngsuran": 48,
-    "skema": "ADDB",
-    "program": "Low DP",
-    "periode": "November 2026"
-  },
-  {
-    "leasing": "ADIRA",
-    "model": "New Carry PU LTD",
-    "type": "WD AC PS",
-    "otr": 212900000,
-    "tdp": 63870000,
-    "angsuran": 4200000,
-    "tenor": 60,
-    "jumlahAngsuran": 60,
-    "skema": "ADDB",
-    "program": "Low DP",
-    "periode": "November 2026"
-  },
-  {
-    "leasing": "ADIRA",
     "model": "S-Presso Luxury",
     "type": "AGS Luxury",
     "otr": 222100000,
@@ -3871,32 +3832,6 @@
     "jumlahAngsuran": 60,
     "skema": "ADDB",
     "program": "Low DP",
-    "periode": "November 2026"
-  },
-  {
-    "leasing": "ADIRA",
-    "model": "New Carry PU LTD",
-    "type": "WD AC PS",
-    "otr": 212900000,
-    "tdp": 65880000,
-    "angsuran": 5361000,
-    "tenor": 36,
-    "jumlahAngsuran": 35,
-    "skema": "ADDM",
-    "program": "Low Rate",
-    "periode": "November 2026"
-  },
-  {
-    "leasing": "ADIRA",
-    "model": "New Carry PU LTD",
-    "type": "WD AC PS",
-    "otr": 212900000,
-    "tdp": 65850000,
-    "angsuran": 4286000,
-    "tenor": 48,
-    "jumlahAngsuran": 47,
-    "skema": "ADDM",
-    "program": "Low Rate",
     "periode": "November 2026"
   },
   {
