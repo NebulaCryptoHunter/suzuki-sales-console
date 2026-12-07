@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
   <meta name="theme-color" content="#005BAC">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-dec1">
+  <link rel="stylesheet" href="css/style.css?v=20261207-dec2">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -85,8 +85,9 @@
 
   <!-- Pricelist -->
   <template id="tpl-pricelist">
-    <div class="card accent-blue">
-      <label>Kategori</label>
+    <div class="card filter-card accent-blue">
+      <div class="filter-heading"><span class="quote-kicker">PRICELIST DESEMBER</span><h2>Pilih kendaraan</h2></div>
+      <label for="cat-select">Kategori</label>
       <select id="cat-select" onchange="APP.loadModels()">
         <option value="">-- Pilih Kategori --</option>
       </select>
@@ -94,7 +95,7 @@
       <select id="model-select" onchange="APP.loadTypes()" disabled>
         <option value="">-- Pilih Model --</option>
       </select>
-      <label>Type</label>
+      <label>Tipe</label>
       <select id="type-select" onchange="APP.showPriceAndStock()" disabled>
         <option value="">-- Pilih Type --</option>
       </select>
@@ -103,10 +104,10 @@
         <select id="nik-dropdown" onchange="APP.updatePriceDisplay()" disabled></select>
       </div>
     </div>
-    <div id="price-display" class="card accent-blue hidden">
+    <div id="price-display" class="card price-quote hidden">
       <div id="price-content"></div>
       <div id="stock-summary-pricelist" style="margin-top:0.8rem;"></div>
-      <button class="btn-primary btn-sm" style="width:auto;padding:0.6rem 1rem;margin-top:0.8rem;" onclick="APP.goToKreditFromPricelist()">🧮 Simulasi Kredit</button>
+      <button class="btn-primary btn-sm price-cta" onclick="APP.goToKreditFromPricelist()">🧮 Simulasi Kredit</button>
     </div>
   </template>
 
@@ -117,7 +118,7 @@
       <button class="tab-btn" id="tab-btn-manual" onclick="APP.switchKreditTab('manual')">Hitung DP Bayar</button>
     </div>
 
-    <p class="data-note credit-notice">OTR 5–31 Desember 2026. Paket November hanya ditampilkan jika varian dan OTR cocok. Harga paket referensi perlu dikonfirmasi ke leasing sebelum penawaran.</p>
+    <p class="data-note credit-notice"><strong>OTR 5–31 Desember 2026</strong><span>Paket referensi hanya untuk varian dan OTR yang cocok. Konfirmasi ulang ke leasing sebelum penawaran.</span></p>
     <!-- Panel Paket -->
     <div class="tab-panel hidden" id="panel-paket">
       <div class="card accent-green">
@@ -129,7 +130,7 @@
         <select id="kredit-model-paket" onchange="APP.loadKreditTypesPaket()" disabled>
           <option value="">-- Pilih Model --</option>
         </select>
-        <label>Type</label>
+        <label>Tipe</label>
         <select id="kredit-type-paket" onchange="APP.onKreditTypeChangePaket()" disabled>
           <option value="">-- Pilih Type --</option>
         </select>
@@ -149,9 +150,10 @@
           <option value="96">96 Bulan (referensi BCA ×95)</option>
         </select>
         <label class="check-line"><input type="checkbox" id="paket-discount" onchange="APP.showAllLeasingResult()"> Estimasikan potongan dealer jika sudah dikonfirmasi</label>
+        <label id="paket-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="paket-subsidy" onchange="APP.showAllLeasingResult()"><span><strong id="paket-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; subsidi belum masuk paket.</small></span></label>
         <div id="kredit-sort-options" class="hidden" style="margin-top:0.5rem;display:flex;gap:0.5rem;">
-          <button class="btn-outline btn-sm" onclick="APP.setSortMode('investasi')">📊 Investasi Terkecil</button>
-          <button class="btn-outline btn-sm" onclick="APP.setSortMode('dp')">💵 DP Terkecil</button>
+          <button class="btn-outline btn-sm" onclick="APP.setSortMode('investasi')">Total terendah</button>
+          <button class="btn-outline btn-sm" onclick="APP.setSortMode('dp')">DP terendah</button>
         </div>
       </div>
       <div id="kredit-result" class="hidden"></div>
@@ -174,7 +176,7 @@
           <select id="manual-model" onchange="APP.loadManualTypes()" disabled>
             <option value="">-- Pilih Model --</option>
           </select>
-          <label>Type</label>
+          <label>Tipe</label>
           <select id="manual-type" onchange="APP.onManualTypeChange()" disabled>
             <option value="">-- Pilih Type --</option>
           </select>
@@ -183,7 +185,7 @@
             <select id="manual-nik-dropdown" onchange="APP.hitungManualPerLeasing()" disabled></select>
           </div>
           <label class="check-line"><input type="checkbox" id="manual-discount" onchange="APP.hitungManualPerLeasing()"> Pakai diskon dan cashback dealer yang telah dikonfirmasi</label>
-          <label id="manual-subsidy-wrap" class="check-line hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.hitungManualPerLeasing()"> Terapkan subsidi DP Suzuki Finance bila memenuhi syarat</label>
+          <label id="manual-subsidy-wrap" class="check-line subsidy-control hidden"><input type="checkbox" id="manual-subsidy" onchange="APP.hitungManualPerLeasing()"><span><strong id="manual-subsidy-label"></strong><small>Centang jika SKPK dan faktur Desember 2026; subsidi belum masuk paket.</small></span></label>
           <p class="data-note">Potongan hanya mengubah bayar pertama. Untuk DP di luar paket dan cicilan baru, gunakan penawaran tertulis dari leasing.</p>
           <label>Tenor</label>
           <select id="manual-tenor" onchange="APP.hitungManualPerLeasing()">
@@ -230,7 +232,7 @@
     <div id="stock-filters" class="hidden card accent-orange">
       <div class="flex-row">
         <div><label>Model</label><select id="stock-model" onchange="APP.onStockModelChange()"></select></div>
-        <div><label>Type</label><select id="stock-type" onchange="APP.applyFilters()"></select></div>
+        <div><label>Tipe</label><select id="stock-type" onchange="APP.applyFilters()"></select></div>
       </div>
       <div class="flex-row">
         <div><label>NIK</label><select id="stock-nik" onchange="APP.applyFilters()"><option value="">Semua</option><option value="25">NIK 25</option><option value="26">NIK 26</option></select></div>
@@ -249,6 +251,6 @@
   </template>
 
   <!-- ========== APP JS ========== -->
-  <script src="js/app.js?v=20261207-dec1"></script>
+  <script src="js/app.js?v=20261207-dec2"></script>
 </body>
 </html>

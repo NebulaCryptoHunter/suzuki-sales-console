@@ -655,3 +655,49 @@ label:first-of-type {
 .availability span { color:#435875; }
 .leasing-card .detail-row { gap:.65rem; }
 .leasing-card .detail-row strong { text-align:right; }
+
+/* Sales Console: hierarki penawaran dan layar kecil. */
+.container[data-page="pricelist"], .container[data-page="kredit"] {max-width:900px; padding-bottom:1.5rem;}
+body:has(.container[data-page="pricelist"]) .footer,
+body:has(.container[data-page="kredit"]) .footer {position:static; box-shadow:none; min-height:0; gap:.35rem;}
+.quote-kicker {color:#075294;font-size:.69rem;font-weight:800;letter-spacing:.095em;line-height:1.35}
+.quote-intro,.comparison-heading{display:flex;align-items:center;justify-content:space-between;gap:.7rem}
+.quote-chip{background:#eaf2fb;color:#174c7b;padding:.28rem .56rem;border-radius:7px;font-size:.74rem;white-space:nowrap;font-weight:700;flex-shrink:0}
+.filter-heading{margin:.05rem 0 .8rem}
+.filter-heading h2,.comparison-heading h2{font-size:clamp(1.12rem,4.1vw,1.53rem);line-height:1.24;color:#102744;letter-spacing:-.025em}
+.price-quote{padding:clamp(.9rem,3.4vw,1.45rem);border-color:#d7e4f1;border-radius:19px;box-shadow:0 5px 18px #1238640c}
+.quote-title{font-size:clamp(1.17rem,4.4vw,1.6rem);line-height:1.28;letter-spacing:-.03em;margin:.28rem 0 .74rem;color:#102744}
+.nett-hero{background:linear-gradient(115deg,#062849,#00549b);color:#fff;border-radius:13px;padding:.82rem 1rem;display:grid;gap:.15rem;margin-bottom:.72rem}
+.nett-hero span{font-size:.81rem;color:#dcecff;font-weight:650}
+.nett-hero strong{font-size:clamp(1.53rem,6vw,2.15rem);letter-spacing:-.034em;line-height:1.16;font-variant-numeric:tabular-nums}
+.price-breakdown .detail-row,.quote-card .detail-row{align-items:baseline;min-width:0;gap:.48rem;font-size:.82rem;padding:.27rem 0}
+.price-breakdown .detail-row strong,.quote-card .detail-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.price-breakdown-total{border-top:1px solid #dce5ef;margin-top:.25rem;padding-top:.17rem}
+.price-breakdown-total .detail-row{color:#133b65;font-weight:750}
+.price-cta{margin-top:.65rem;min-height:44px}
+.credit-notice{display:grid;gap:.12rem;line-height:1.45;border:1px solid #dce9f8;margin:0 0 .75rem}
+.credit-notice strong{color:#174573;font-size:.84rem}
+.credit-notice span{font-size:.79rem}
+.comparison-heading{margin:.55rem .1rem .66rem;align-items:flex-start}
+.quote-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.72rem}
+.quote-card{margin:0 0 .6rem;border:1px solid #d9e5f0;padding:.91rem;box-shadow:0 4px 13px #1837560b}
+.quote-grid .quote-card{margin:0}
+.quote-card .quote-title{font-size:1.17rem;margin:.32rem 0 0}
+.quote-source{font-size:.75rem;color:#465e77;margin:.20rem 0 .66rem;line-height:1.42}
+.credit-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:0 0 .55rem}
+.credit-metric{padding:.55rem .52rem;border-radius:9px;background:#eff5fb;min-width:0;display:grid;align-content:start;gap:.14rem;color:#12395e}
+.credit-metric:first-child{background:#e8f2ff}
+.credit-metric span{font-size:.69rem;line-height:1.28;font-weight:650;color:#335675}
+.credit-metric strong{font-size:clamp(.88rem,3.6vw,1.14rem);line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.payment-total{border-top:1px solid #dce5ef;padding-top:.13rem;margin-top:.35rem}
+.payment-details{margin-top:.22rem;color:#314b65}
+.payment-details summary{cursor:pointer;color:#075294;font-weight:660;font-size:.79rem;padding:.40rem 0}
+.payment-details summary:focus-visible{outline:2px solid #1f63a7;outline-offset:2px}
+.sufi-note{padding:.42rem .55rem;color:#18553d;background:#edf8f1;border-radius:8px;font-size:.73rem;font-weight:680;line-height:1.4}
+.sufi-note span{font-weight:500}
+.subsidy-control{border:1px solid #cee7d7;border-radius:9px;background:#f0faf3;padding:.52rem .61rem;color:#174c37}
+.subsidy-control small{display:block;font-size:.73rem;padding-top:.13rem}
+.availability-panel{margin-top:.72rem}
+.availability-panel h3{font-size:.9rem;color:#163e65;margin-bottom:.35rem}
+@media(max-width:620px){.quote-grid{grid-template-columns:minmax(0,1fr);gap:.64rem}}
+@media(max-width:500px){.container[data-page="pricelist"], .container[data-page="kredit"]{padding:.68rem .68rem 1rem}.header{gap:.46rem;padding-inline:.7rem}.header-icon{width:36px;height:36px;flex-shrink:0}.header-title{font-size:1.09rem}}

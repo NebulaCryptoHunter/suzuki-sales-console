@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-dec1';
+const VERSION = '20261207-dec2';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -219,6 +219,8 @@ const APP = {
     const tpl = document.getElementById(`tpl-${page}`);
     if (!tpl) return;
     this.dom.container.innerHTML = '';
+    this.dom.container.dataset.page = page;
+    window.scrollTo(0, 0);
     const clone = tpl.content.cloneNode(true);
     this.dom.container.appendChild(clone);
     const hd = PAGE_HEADERS[page];
@@ -460,14 +462,15 @@ const APP = {
     const c = $('price-content');
     if (!c) return;
     const promo = d ? this.fRupiah(d.total_discount) : 'Belum tersedia';
-    const sub = this.data.sufiSubsidi[key];
-    c.innerHTML = `<h3>${model} ${type}</h3>`
-      + this.creditLine('OTR', this.fRupiah(pd.otr))
+    const nik = this.state.selectedNIK === 'nik25' ? 'NIK 25' : 'NIK 26';
+    c.innerHTML = `<div class="quote-intro"><span class="quote-kicker">PLAT H &amp; K</span><span class="quote-chip">${nik}</span></div>
+      <h2 class="quote-title">${model} ${type}</h2>
+      <div class="nett-hero"><span>Harga Nett</span><strong>${this.fRupiah(d?.nett)}</strong></div>
+      <div class="price-breakdown">`
+      + this.creditLine('Harga OTR', this.fRupiah(pd.otr))
       + this.creditLine('Diskon', this.fRupiah(d?.discount))
-      + this.creditLine('Cashback wilayah', d?.cashback == null ? 'Belum tersedia' : this.fRupiah(d.cashback))
-      + this.creditLine('Total diskon', promo)
-      + `<div class="price-nett"><small>Harga nett • tanpa subsidi DP</small>${this.fRupiah(d?.nett)}</div>`
-      + (sub ? `<p class="data-note">Subsidi DP Suzuki Finance: ${this.fRupiah(sub)} jika memenuhi syarat. Tidak mengurangi harga nett tunai.</p>` : '');
+      + this.creditLine('Cashback wilayah', this.fRupiah(d?.cashback))
+      + `<div class="price-breakdown-total">${this.creditLine('Total diskon', promo)}</div></div>`;
   },
   findStockUnits(model, type) {
     if (!model || !type) return [];
@@ -575,7 +578,7 @@ const APP = {
     const s = $('kredit-sort-options'); if (s) s.classList.add('hidden');
   },
   loadKreditModelsPaket() {
-    $('kredit-result')?.classList.add('hidden'); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
+    $('kredit-result')?.classList.add('hidden'); this.refreshSufiControl('paket',[]); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
     const cat = $('kredit-cat-paket')?.value;
     const s = $('kredit-model-paket'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -585,7 +588,7 @@ const APP = {
     const t = $('kredit-type-paket'); if (t) { t.disabled = true; t.innerHTML = '<option value="">-- Pilih Type --</option>'; }
   },
   loadKreditTypesPaket() {
-    $('kredit-result')?.classList.add('hidden'); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
+    $('kredit-result')?.classList.add('hidden'); this.refreshSufiControl('paket',[]); $('kredit-tenor-paket').disabled=true; $('kredit-nik-selector-paket')?.classList.add('hidden'); $('kredit-sort-options')?.classList.add('hidden');
     const model = $('kredit-model-paket')?.value;
     const s = $('kredit-type-paket'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -597,6 +600,7 @@ const APP = {
   onKreditTypeChangePaket() {
     const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
     if (!model || !type) { $('kredit-result')?.classList.add('hidden'); return; }
+    this.refreshSufiControl('paket',[]);
     this.updateNIKDropdown('kredit-nik-dropdown-paket', model, type);
     const ns = $('kredit-nik-selector-paket'), nd = $('kredit-nik-dropdown-paket');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
@@ -613,30 +617,49 @@ const APP = {
     const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     return date >= '2026-12-05' && date <= '2026-12-31';
   },
+  sufiAmount(p) {
+    return p?.leasing === 'SUFI' && this.promoActive()
+      ? this.data.sufiSubsidi[p.model + '|' + p.type] || 0 : 0;
+  },
+  refreshSufiControl(prefix, pk) {
+    const wrap = $(prefix + '-subsidy-wrap'), box = $(prefix + '-subsidy');
+    if (!wrap || !box) return false;
+    const amount = pk.map(p=>this.sufiAmount(p)).find(v=>v > 0);
+    wrap.classList.toggle('hidden',!amount);
+    box.disabled = !amount;
+    if (!amount) box.checked=false;
+    else $(prefix + '-subsidy-label').textContent = 'Subsidi DP SUFI ' + this.fRupiah(amount);
+    return box.checked && !box.disabled;
+  },
   creditCard(p, pd, nik, opt = {}) {
     const conditions = this.promoActive();
-    const source = p.periode === 'Brosur tanpa tanggal' ? p.periode : 'Referensi ' + p.periode;
+    const source = p.periode === 'Brosur tanpa tanggal' ? 'Referensi brosur SUFI' : 'Referensi ' + p.periode;
     const d = conditions && opt.discount ? pd[nik]?.total_discount : 0;
-    const sub = conditions && opt.subsidy && p.leasing === 'SUFI'
-      ? this.data.sufiSubsidi[p.model + '|' + p.type] || 0 : 0;
+    const eligible = this.sufiAmount(p);
+    const sub = opt.subsidy ? eligible : 0;
     const c = calcCredit(p,d || 0,sub);
-    const scheme = p.skema === 'FIFTY' ? 'ADDB • pelunasan di angsuran terakhir'
-      : p.skema === 'BELUM DIKONFIRMASI' ? 'Skema bayar pertama belum dikonfirmasi' : p.skema;
+    const scheme = p.skema === 'FIFTY' ? 'ADDB' : p.skema === 'BELUM DIKONFIRMASI' ? 'Skema belum dikonfirmasi' : p.skema;
     return {
-      c, html: `<section class="leasing-card"><div class="leasing-name">${p.leasing} • ${p.program}</div>
-        <p class="data-note">${source} · OTR cocok · ${scheme}</p>`
+      c, html: `<section class="leasing-card quote-card">
+      <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
+      <h3 class="quote-title">${p.program}</h3>
+      <p class="quote-source">${source} <span aria-hidden="true">·</span> ${scheme}</p>
+      <div class="credit-metrics">
+        <div class="credit-metric"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div>
+        <div class="credit-metric"><span>${p.angsuranAkhir ? 'Angsuran 1–11' : 'Cicilan / bulan'}</span><strong>${this.fRupiah(p.angsuran)}</strong></div>
+      </div>`
+      + (eligible ? `<p class="sufi-note">${sub ? 'Subsidi DP diterapkan: −' : 'Subsidi DP SUFI: '}${this.fRupiah(eligible)} <span>• SKPK dan faktur Desember 2026</span></p>` : '')
+      + `<div class="payment-total">${this.creditLine('Total pembayaran',this.fRupiah(c?.total))}</div>
+      <details class="payment-details"><summary>Rincian perhitungan</summary>`
       + this.creditLine('OTR Desember',this.fRupiah(pd.otr))
       + this.creditLine('Bayar pertama dari tabel',this.fRupiah(p.tdp))
-      + (d ? this.creditLine('Potongan dealer (skenario)','−' + this.fRupiah(d)) : '')
-      + (sub ? this.creditLine('Subsidi DP Suzuki Finance (skenario)','−' + this.fRupiah(sub)) : '')
+      + (d ? this.creditLine('Potongan dealer','−' + this.fRupiah(d)) : '')
+      + (sub ? this.creditLine('Subsidi DP SUFI','−' + this.fRupiah(sub)) : '')
       + (opt.discount && conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')
-      + (opt.subsidy && p.leasing==='SUFI' && !sub ? '<p class="data-note">Subsidi DP untuk varian ini belum tersedia atau di luar periode.</p>' : '')
-      + `<div class="highlight"><div class="highlight-row"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div></div>`
-      + this.creditLine(p.angsuranAkhir ? 'Angsuran 1–11' : 'Angsuran per bulan',this.fRupiah(p.angsuran))
       + (p.angsuranAkhir ? this.creditLine('Angsuran ke-12',this.fRupiah(p.angsuranAkhir)) : '')
-      + this.creditLine('Jumlah angsuran setelah bayar pertama', p.skema === 'BELUM DIKONFIRMASI'
+      + this.creditLine('Angsuran setelah bayar pertama', p.skema === 'BELUM DIKONFIRMASI'
         ? `× ${p.jumlahAngsuran} menurut tabel` : String(p.jumlahAngsuran))
-      + this.creditLine('Total pembayaran',this.fRupiah(c?.total))
+      + '</details>'
       + (!c ? '<p class="data-note">Potongan melebihi bayar pertama. Minta hitungan baru dari leasing.</p>' : '')
       + '</section>'
     };
@@ -646,18 +669,20 @@ const APP = {
     const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
     const tenor = Number($('kredit-tenor-paket')?.value), nik = $('kredit-nik-dropdown-paket')?.value;
     const pd = this.db.priceIndex[model + '|' + type];
-    c.classList.toggle('hidden',!pd || !tenor);if (!pd || !tenor) { c.innerHTML=''; return; }
+    c.classList.toggle('hidden',!pd || !tenor);if (!pd || !tenor) { c.innerHTML=''; this.refreshSufiControl('paket',[]); return; }
+    const subsidy = this.refreshSufiControl('paket',this.db.leasingIndex[['SUFI',model,type,tenor].join('|')]||[]);
     const cards=[], empty=[];
     for (const l of ALL_LEASINGS) {
       const pk = this.db.leasingIndex[[l,model,type,tenor].join('|')] || [];
       if (!pk.length) empty.push(`<div class="availability"><strong>${l}</strong><span>Belum tersedia</span></div>`);
-      for (const p of pk) cards.push(this.creditCard(p,pd,nik,{discount:$('paket-discount')?.checked}));
+      for (const p of pk) cards.push(this.creditCard(p,pd,nik,{discount:$('paket-discount')?.checked,subsidy}));
     }
     const metric=this.state.kreditSortMode==='dp' ? 'dp' : 'total';
     cards.sort((a,b)=>(a.c?.[metric] ?? Infinity) - (b.c?.[metric] ?? Infinity));
     $('kredit-sort-options')?.classList.toggle('hidden',cards.length < 2);
-    c.innerHTML = `<h3>${model} ${type} · ${nik==='nik25'?'NIK 25':'NIK 26'}</h3>`
-      + cards.map(x=>x.html).join('') + `<div class="card">${empty.join('')}</div>`;
+    c.innerHTML = `<div class="comparison-heading"><div><span class="quote-kicker">HASIL PERBANDINGAN</span><h2>${model} ${type}</h2></div><span class="quote-chip">${nik==='nik25'?'NIK 25':'NIK 26'}</span></div>`
+      + `<div class="quote-grid">${cards.map(x=>x.html).join('')}</div>`
+      + (empty.length ? `<section class="card availability-panel"><h3>Paket belum tersedia</h3>${empty.join('')}</section>` : '');
   },
   initManualTab() {
     const sel = $('manual-leasing-select'); if (sel) { sel.innerHTML = '<option value="">-- Pilih Leasing --</option>'; ALL_LEASINGS.forEach(l => sel.innerHTML += `<option value="${l}">${l}</option>`); }
@@ -674,12 +699,12 @@ const APP = {
     const available = this.data.packages.some(p=>p.leasing===l);
     $('manual-unit-section')?.classList.toggle('hidden',!available);
     $('manual-no-data').textContent = l && !available ? l+' · Belum tersedia' : '';
-    $('manual-subsidy-wrap')?.classList.toggle('hidden',l!=='SUFI');
+    this.refreshSufiControl('manual',[]);
     if ($('manual-subsidy')) $('manual-subsidy').checked=false;
     this.hitungManualPerLeasing();
   },
   loadManualModels() {
-    $('manual-result').innerHTML=''; $('manual-nik-selector')?.classList.add('hidden');
+    $('manual-result').innerHTML=''; this.refreshSufiControl('manual',[]); $('manual-nik-selector')?.classList.add('hidden');
     const cat = $('manual-cat')?.value;
     const s = $('manual-model'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Model --</option>';
@@ -689,7 +714,7 @@ const APP = {
     const t = $('manual-type'); if (t) t.disabled = true;
   },
   loadManualTypes() {
-    $('manual-result').innerHTML=''; $('manual-nik-selector')?.classList.add('hidden');
+    $('manual-result').innerHTML=''; this.refreshSufiControl('manual',[]); $('manual-nik-selector')?.classList.add('hidden');
     const model = $('manual-model')?.value;
     const s = $('manual-type'); if (!s) return;
     s.innerHTML = '<option value="">-- Pilih Type --</option>';
@@ -700,6 +725,7 @@ const APP = {
   onManualTypeChange() {
     const model = $('manual-model')?.value, type = $('manual-type')?.value;
     if (!model || !type) { $('manual-result').innerHTML=''; return; }
+    this.refreshSufiControl('manual',[]);
     this.updateNIKDropdown('manual-nik-dropdown', model, type);
     const ns = $('manual-nik-selector'), nd = $('manual-nik-dropdown');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
@@ -710,11 +736,12 @@ const APP = {
     const r=$('manual-result'); if (!r) return;
     const t=Number($('manual-tenor')?.value), nik=$('manual-nik-dropdown')?.value;
     const pd=this.db.priceIndex[model+'|'+type];
-    if (!leasing || !pd || !t) { r.innerHTML=''; return; }
+    if (!leasing || !pd || !t) { r.innerHTML=''; this.refreshSufiControl('manual',[]); return; }
     const pk=this.db.leasingIndex[[leasing,model,type,t].join('|')]||[];
+    const subsidy=this.refreshSufiControl('manual',pk);
     const no = '<div class="leasing-card">Belum tersedia untuk varian dan tenor ini.</div>';
     r.innerHTML = pk.length ? pk.map(p=>this.creditCard(p,pd,nik,{
-      discount:$('manual-discount')?.checked,subsidy:$('manual-subsidy')?.checked
+      discount:$('manual-discount')?.checked,subsidy
     }).html).join('') : no;
   },
 
