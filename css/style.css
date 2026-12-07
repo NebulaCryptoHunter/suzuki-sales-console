@@ -764,12 +764,12 @@ body:has(.container[data-page="dashboard"]) .footer{position:static;box-shadow:n
  .sales-tile-icon{width:39px;height:39px}
  .sales-tile small{font-size:.82rem}
 }
-/* Original transparent PNG, showing the emblem above its embedded wordmark. */
-.developer-mark{display:flex;align-items:center;justify-content:center;gap:.38rem;flex:1 0 100%;color:#4D6580;font-size:.72rem;line-height:1.15;white-space:nowrap}
-.developer-brand{display:inline-flex;align-items:center;gap:.2rem;color:#153653}
-.developer-brand strong{font-size:.81rem;font-weight:750}
-.developer-logo{display:block;position:relative;width:23px;height:22px;overflow:hidden;flex:0 0 23px}
-.developer-logo img{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:42px;height:30px;max-width:none}
+/* The original transparent credit logo is shown in full. */
+.developer-mark{display:flex;align-items:center;justify-content:center;gap:.45rem;flex:1 0 100%;color:#4D6580;font-size:.73rem;line-height:1.2;white-space:nowrap}
+.developer-original{display:block;width:77px;height:auto;flex:none;object-fit:contain}
+.developer-separator{color:#667D95}
+.developer-person{color:#153653;font-weight:700}
+@media(max-height:700px) and (max-width:540px){.developer-original{width:63px}}
 
 /* Labeled navigation controls for all menu screens. */
 .header-back,.header-home{align-items:center;justify-content:center;gap:.34rem;min-height:42px;flex:none;padding:.3rem .52rem;border-radius:.52rem}
