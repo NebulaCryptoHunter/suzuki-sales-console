@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-audit1';
+const VERSION = '20261207-leasing2';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
