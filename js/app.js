@@ -488,20 +488,9 @@ const APP = {
   // ---------- DASHBOARD ----------
   initDashboard() {
     const all = this.state.stockUnits;
-    const el = $('dashboard-stock-sub'); if (el) el.textContent = all.length ? `${all.length} Unit Ready` : 'Upload Excel • Cek Unit';
-    const stats = $('dashboard-stats');
-    if (stats) {
-      stats.hidden = !all.length;
-      if (all.length) {
-        const n25 = all.filter(u => u.nikGroup === '25').length;
-        const n26 = all.filter(u => u.nikGroup === '26').length;
-        stats.innerHTML = `<div class="dashboard-stock-numbers">
-          <div><strong>${all.length}</strong><span>Total stok</span></div>
-          <div><strong>${n25}</strong><span>NIK 25</span></div>
-          <div><strong>${n26}</strong><span>NIK 26</span></div>
-        </div>`;
-      }
-    }
+    const el = $('dashboard-stock-sub');
+    if(el)el.textContent=all.length?`${all.length} unit tercatat`:'Unggah Excel · cek unit';
+    this.renderDashboardStockChart(all);
     if (this.state.kreditHistory.length) {
       const h = this.state.kreditHistory[0];
       const sim = $('dashboard-sim-terakhir');
@@ -510,6 +499,72 @@ const APP = {
     if (this.state.favorites.length) {
       const fav = $('dashboard-fav');
       if (fav) fav.innerHTML = '<div class="card"><strong>⭐ Unit Favorit</strong><br>' + this.state.favorites.slice(0,3).map(u=>`${u.model} ${u.type}`).join('<br>') + '</div>';
+    }
+  },
+
+  chooseDashboardStock() {
+    this.navigateTo('stock');
+    $('stock-file')?.click();
+  },
+
+  renderDashboardStockChart(units) {
+    const dest=$('stock-chart-body'), source=$('stock-chart-source');
+    if(!dest||!source)return;
+    const total=units.length, fmt=n=>n.toLocaleString('id-ID');
+    const element=(tag,cls,text)=>{
+      const el=document.createElement(tag); if(cls)el.className=cls;
+      if(text!=null)el.textContent=text;
+      return el;
+    };
+    const ring=element('div','stock-ring'+(!total?' stock-ring-empty':''));
+    if(total){ring.setAttribute('role','img');ring.setAttribute('aria-label',`${fmt(total)} unit tercatat`);}
+    else ring.setAttribute('aria-hidden','true');
+    ring.append(element('span',null,total?fmt(total):'—'));
+    dest.replaceChildren(ring);
+    source.textContent='';
+    if(!total) {
+      const info=element('div','stock-chart-empty');
+      info.append(element('strong',null,this.state.stockDate?'Tidak ada unit yang terbaca':'Stok belum dimuat'),
+        element('p',null,this.state.stockDate?'Periksa isi atau pilih file Excel lain.':'Muat file Excel untuk melihat jumlah per tipe.'));
+      const load=element('button',null,'Muat Excel');load.type='button';
+      load.addEventListener('click',()=>this.chooseDashboardStock());
+      info.append(load);dest.append(info);return;
+    }
+    const groups=new Map(); let nik25=0,nik26=0;
+    for(const unit of units) {
+      const model=String(unit.model||'').trim(),type=String(unit.type||'').trim();
+      const key=JSON.stringify([model,unit.normalizedType||this.normalizeType(type)]);
+      if(!groups.has(key))groups.set(key,{label:[model,type].filter(Boolean).join(' ')||'Tipe tidak dikenal',n:0});
+      groups.get(key).n++;
+      if(unit.nikGroup==='25')nik25++;
+      if(unit.nikGroup==='26')nik26++;
+    }
+    const rows=[...groups.values()].sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label,'id'));
+    const segments=rows.length>4?[...rows.slice(0,3),{label:`${rows.length-3} tipe lainnya`,n:rows.slice(3).reduce((s,r)=>s+r.n,0)}]:rows;
+    const colors=['#49a9ff','#42dfb1','#ffbb73','#a894f7'];
+    let cum=0;
+    const stops=segments.map((seg,k)=>{
+      const start=cum/total;cum+=seg.n;
+      return `${colors[k]} ${start}turn ${cum/total}turn`;
+    });
+    ring.style.backgroundImage=`conic-gradient(${stops.join(',')})`;
+    const info=element('div','stock-chart-info');
+    const list=element('ul','stock-chart-legend');
+    segments.forEach((seg,k)=>{
+      const li=element('li'), dot=element('i'), label=element('span',null,seg.label);
+      label.title=seg.label;dot.style.backgroundColor=colors[k];dot.setAttribute('aria-hidden','true');
+      li.append(dot,label,element('strong',null,fmt(seg.n)));list.append(li);
+    });
+    info.append(list);dest.append(info);
+    source.textContent=`NIK 25: ${fmt(nik25)} · NIK 26: ${fmt(nik26)}`;
+    if(rows.length>4){
+      const details=element('details','stock-chart-details');
+      details.append(element('summary',null,`Lihat semua ${fmt(rows.length)} tipe`));
+      const counts=element('dl','stock-chart-counts');
+      rows.forEach(row=>{
+        const pair=element('div');pair.append(element('dt',null,row.label),element('dd',null,fmt(row.n)));counts.append(pair);
+      });
+      details.append(counts);info.append(details);
     }
   },
 

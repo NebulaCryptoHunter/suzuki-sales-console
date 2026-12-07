@@ -9,7 +9,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-autoplay">
+  <link rel="stylesheet" href="css/style.css?v=20261207-stok-chart">
 </head>
 <body>
   <!-- ========== HEADER ========== -->
@@ -94,7 +94,13 @@
         <button type="button" onclick="APP.openModelPrice('New Carry PU')">New Carry</button>
       </div>
     </section>
-    <section id="dashboard-stats" class="dashboard-stock-metrics" aria-label="Ringkasan stok" hidden></section>
+    <section id="dashboard-stats" class="dashboard-stock-chart" aria-labelledby="stock-chart-title">
+      <div class="stock-chart-heading"><h2 id="stock-chart-title">Stok per tipe</h2><span id="stock-chart-source"></span></div>
+      <div id="stock-chart-body" class="stock-chart-body">
+        <div class="stock-ring stock-ring-empty" aria-hidden="true"><span>—</span></div>
+        <div class="stock-chart-empty"><strong>Stok belum dimuat</strong><p>Muat file Excel untuk melihat jumlah per tipe.</p><button type="button" onclick="APP.chooseDashboardStock()">Muat Excel</button></div>
+      </div>
+    </section>
     <section id="pwa-install" class="install-panel" aria-label="Install">
       <button id="pwa-install-button" class="btn-outline btn-sm" type="button" aria-controls="pwa-install-help" style="grid-column:1/-1;justify-self:stretch">Install</button>
       <p id="pwa-install-help" hidden>Di Chrome Android, buka menu ⋮, lalu pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>.</p>
@@ -262,7 +268,7 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-cockpit2"></script>
+  <script src="js/app.js?v=20261207-stok-chart"></script>
   <script defer src="js/vehicle-gallery.js?v=20261207-autoplay"></script>
 </body>
 </html>
