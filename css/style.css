@@ -947,3 +947,7 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
 .copy-credit{margin-top:.47rem}
 
 .stock-list-button .badge{flex:0 0 auto;max-width:42%;text-align:center}
+
+/* The updated wide lockup stays readable without competing with Suzuki's identity. */
+.footer .developer-original{width:clamp(104px,38vw,150px);height:auto;border-radius:.32rem}
+@media(max-width:390px){.footer .developer-mark{font-size:.67rem;gap:.29rem}}
