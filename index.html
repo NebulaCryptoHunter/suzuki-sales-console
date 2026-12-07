@@ -237,7 +237,7 @@
             <p id="manual-dp-min" class="data-note" aria-live="polite"></p>
             <div id="manual-confirmed-box" class="hidden">
               <label for="manual-confirmed-cicilan">Cicilan baru dari leasing (Rp/bulan)</label>
-              <input type="text" id="manual-confirmed-cicilan" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Opsional, isi jika sudah dikonfirmasi" oninput="APP.onManualAmount(this, false)">
+              <input type="text" id="manual-confirmed-cicilan" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Opsional, menggantikan estimasi" oninput="APP.onManualAmount(this, false)">
             </div>
           </div>
           <div id="manual-result" style="margin-top:0.5rem;"></div>
@@ -294,6 +294,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-tdpmanual"></script>
+  <script src="js/app.js?v=20261207-estimasidp"></script>
 </body>
 </html>
