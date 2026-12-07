@@ -86,6 +86,8 @@ const APP = {
       this.buildLeasingIndex();
       this.cacheDOM();
       this.loadState();
+      this.state.page = 'dashboard';
+      this.state.history = [];
       this.renderPage('dashboard');
       this.updateFooter();
     } catch (err) {
