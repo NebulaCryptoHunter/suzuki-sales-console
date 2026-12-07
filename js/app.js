@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-aturanleasing';
+const VERSION = '20261207-manual4';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -35,7 +35,9 @@ function calcCredit(p, promo, subsidy) {
 // Explicit opt-in for legacy simulations; no default formula for another lender/program.
 const MANUAL_ESTIMATORS=Object.freeze({
   'SUFI|DP Ringan 15%': Object.freeze({name:'Faktor tabel SUFI',compute:(remaining,base,monthly)=>remaining*(monthly/base)}),
-  'BRI|Reguler': Object.freeze({name:'Rasio proporsional tabel BRI',compute:(remaining,base,monthly)=>monthly*(remaining/base)})
+  'BRI|Reguler': Object.freeze({name:'Rasio proporsional tabel BRI',compute:(remaining,base,monthly)=>monthly*(remaining/base)}),
+  'ADIRA|Low DP': Object.freeze({name:'Faktor tabel Adira Low DP',compute:(remaining,base,monthly)=>remaining*(monthly/base)}),
+  'BCA|Bunga Murah': Object.freeze({name:'Rasio proporsional tabel BCA',compute:(remaining,base,monthly)=>monthly*(remaining/base), printedCountOnly:true})
 });
 // Exact packages keep their table values; a custom DP can use a clearly labeled estimate.
 function manualCreditPlan(cards, dp, monthly, otr) {
@@ -56,12 +58,23 @@ function manualCreditPlan(cards, dp, monthly, otr) {
   const confirmed=canUseMonthly&&Number.isSafeInteger(monthly)&&monthly>0 ? monthly : null;
   const tdp=manualLeaseTdp(dp,ref.deductions);
   const base=otr-p.tdp, balance=tdp==null ? 0 : otr-tdp;
+  const sameBasis=p.otr===otr&&base>0&&balance>0&&balance<base;
+  // Fifty Deal's table shows 0% and 11 fixed payments. Model extra TDP reducing its last payment
+  // rupiah-for-rupiah, only under the stated assumption that charges stay unchanged.
+  if (sameBasis && p.leasing==='ADIRA' && p.program==='Fifty Deal' && schedule?.final && p.angsuran===50000) {
+    const final=schedule.final-(tdp-p.tdp), amount=dp+schedule.regular*p.angsuran+final;
+    if(Number.isSafeInteger(final)&&final>0&&Number.isSafeInteger(amount)) {
+      return {state:'custom',min,ref,canUseMonthly:false,kind:'balloon',monthly:p.angsuran,regularCount:schedule.regular,final,total:amount};
+    }
+  }
   // Old calculator's proportional method. OTR minus TDP is a modeling proxy, not verified financed principal.
-  const estimate=method&&canUseMonthly&&p.otr===otr&&base>0&&balance>0&&balance<base
+  const printedCount=method?.printedCountOnly&&p.skema==='BELUM DIKONFIRMASI'
+    && Number.isInteger(p.jumlahAngsuran)&&p.jumlahAngsuran>0&&p.jumlahAngsuran===p.tenor-1 ? p.jumlahAngsuran : null;
+  const estimate=method&&(canUseMonthly||printedCount)&&sameBasis
     ? Math.round(method.compute(balance,base,p.angsuran)) : null;
   const used=confirmed??(Number.isSafeInteger(estimate)&&estimate>0?estimate:null);
-  const amount=used!=null ? dp+used*p.jumlahAngsuran : null;
-  return {state:'custom',min,ref,canUseMonthly,confirmed,method:method?.name,monthly:used,total:Number.isSafeInteger(amount)?amount:null};
+  const amount=used!=null&&canUseMonthly ? dp+used*schedule.regular : null;
+  return {state:'custom',min,ref,canUseMonthly,confirmed,method:method?.name,printedCount,monthly:used,total:Number.isSafeInteger(amount)?amount:null};
 }
 // Reconstruct lender TDP from the customer's actual initial payment.
 function manualLeaseTdp(dp, deductions) {
@@ -877,16 +890,30 @@ const APP = {
       return;
     }
     verify.classList.toggle('hidden',!plan.canUseMonthly);
-    r.innerHTML=summary(tdpLines(plan.ref)
-      +(plan.total!=null
-        ? this.creditLine((plan.confirmed?'Cicilan yang dimasukkan':'Estimasi angsuran')+' × '+plan.ref.p.jumlahAngsuran+' bulan',this.fRupiah(plan.monthly)+'/bulan')
-          +this.creditLine(plan.confirmed?'Total dari cicilan yang dimasukkan':'Total pembayaran (estimasi)',this.fRupiah(plan.total))
-          +(plan.confirmed ? '<p class="data-note">Dihitung dari cicilan yang Anda masukkan; angsuran terpisah dari DP Bayar.</p>'
-            : '<p class="data-note">'+plan.method+' • leasing, tipe, dan tenor sama. Simulasi, bukan penawaran leasing.</p>'
-              +'<details class="payment-details"><summary>Lihat rumus estimasi</summary><p class="data-note">Angsuran tabel × (OTR − TDP hasil hitung) ÷ (OTR − TDP tabel). Selisih OTR dan TDP hanya dasar estimasi, bukan pokok kredit terverifikasi.</p></details>')
-        :('<p class="data-note">'+(plan.canUseMonthly
-          ? 'Belum ada rumus DP bebas yang disetujui untuk paket ini. Isi cicilan yang dikonfirmasi leasing untuk menghitung total.'
-          : 'Paket ini tidak mendukung estimasi DP bebas dari tabel. Lihat rincian paket atau konfirmasi ke leasing.')+'</p>')))
+    let outcome='';
+    if (plan.kind==='balloon') {
+      outcome=this.creditLine('Angsuran 1–'+plan.regularCount+' (tetap sesuai tabel)',this.fRupiah(plan.monthly)+'/bulan')
+        +this.creditLine('Estimasi angsuran ke-12',this.fRupiah(plan.final))
+        +this.creditLine('Total pembayaran (estimasi)',this.fRupiah(plan.total))
+        +'<p class="data-note">Adira Fifty Deal 0%: tambahan TDP mengurangi angsuran ke-12, dengan asumsi biaya tetap. Simulasi, bukan penawaran leasing.</p>';
+    } else if (plan.monthly!=null) {
+      outcome=this.creditLine(plan.confirmed?'Cicilan yang dimasukkan':'Estimasi angsuran',this.fRupiah(plan.monthly)+'/bulan');
+      if(plan.printedCount){
+        outcome+=this.creditLine('Jumlah angsuran tercantum di tabel','× '+plan.printedCount)
+          +this.creditLine('Total pembayaran','Belum tersedia')
+          +'<p class="data-note">Tabel BCA tidak menjelaskan apakah angsuran pertama masuk TDP; angka bulanan hanya simulasi.</p>';
+      } else if(plan.total!=null){
+        outcome+=this.creditLine('Jumlah angsuran di luar TDP','× '+plan.ref.p.jumlahAngsuran)
+          +this.creditLine(plan.confirmed?'Total dari cicilan yang dimasukkan':'Total pembayaran (estimasi)',this.fRupiah(plan.total));
+      }
+      if(!plan.confirmed) outcome+='<p class="data-note">'+plan.method+' • leasing, tipe, dan tenor sama. Simulasi, bukan penawaran leasing.</p>'
+        +'<details class="payment-details"><summary>Lihat rumus estimasi</summary><p class="data-note">Angsuran tabel × (OTR − TDP hasil hitung) ÷ (OTR − TDP tabel). Selisih OTR dan TDP hanya dasar estimasi, bukan pokok kredit terverifikasi.</p></details>';
+    } else {
+      outcome='<p class="data-note">'+(plan.canUseMonthly
+        ? 'DP ini di luar rentang yang bisa disimulasikan dari tabel. Isi cicilan terkonfirmasi untuk menghitung total.'
+        : 'DP ini di luar rentang simulasi paket. Minta jadwal baru ke leasing.')+'</p>';
+    }
+    r.innerHTML=summary(tdpLines(plan.ref)+outcome)
       +'<h3 class="manual-ref-title">Paket tabel terdekat di bawah nominal</h3>'+plan.ref.html;
   },
 
