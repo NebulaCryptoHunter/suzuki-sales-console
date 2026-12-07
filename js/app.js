@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-kreditringkas';
+const VERSION = '20261207-ringkasfinal';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -844,7 +844,7 @@ const APP = {
       const promo=this.promoActive()?pd[nik]:null;
       const disc=promo?.discount??(this.promoActive()&&!pd[nik]?null:0);
       const cash=promo?.cashback??(this.promoActive()&&!pd[nik]?null:0);
-      const totalDiscount=disc==null||cash==null?null:dealer;
+      const totalDiscount=disc==null||cash==null?null:dealer+sufi;
       const safeEstimate=exact?'Sesuai tabel':'Estimasi';
       let display='<div class="manual-sheet-head"><div><span>Tipe</span><h3>'+p.model+' '+p.type+'</h3></div>'
         +'<span class="manual-meta">'+leasing+' · '+t+' bulan</span></div>';
@@ -852,8 +852,8 @@ const APP = {
         +this.creditLine('OTR',this.fRupiah(pd.otr))
         +this.creditLine('Diskon',this.fRupiah(disc))
         +this.creditLine('Cashback wilayah',this.fRupiah(cash))
-        +this.creditLine('Total diskon',this.fRupiah(totalDiscount))
         +(sufi?this.creditLine('Potongan DP SUFI',this.fRupiah(sufi)):'')
+        +this.creditLine('Total diskon',this.fRupiah(totalDiscount))
         +this.creditLine('TDP leasing',this.fRupiah(tdp))
         +'</div>';
       display+='<div class="manual-key-metrics" role="status"><div data-tone="dp"><span>DP Bayar</span><strong>'+this.fRupiah(dp)+'</strong></div>'
