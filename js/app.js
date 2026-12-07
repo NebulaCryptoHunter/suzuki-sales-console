@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-kreditseragam';
+const VERSION = '20261207-auditfix';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -223,30 +223,19 @@ const APP = {
 
   loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem('suzuki_hub_state_dec2026'));
-      if (saved) {
-        const { stockUnits, stockDate, stockIndex, importTime, ...rest } = saved;
-        // Gabungkan dengan default agar properti baru tidak undefined
-        this.state = {
-          ...this.state,
-          ...rest,
-          last: {
-            ...this.state.last,
-            ...(rest.last || {})
-          },
-          stockUnits: [],
-          stockDate: null,
-          stockIndex: null,
-          importTime: 0
-        };
-      }
-    } catch (e) {}
+      const saved=JSON.parse(localStorage.getItem('suzuki_hub_state_dec2026'));
+      if(!saved||typeof saved!=='object')return;
+      const last=saved.last||{};
+      for(const key of ['category','model','type']) if(typeof last[key]==='string') this.state.last[key]=last[key];
+      if(['nik25','nik26'].includes(saved.selectedNIK))this.state.selectedNIK=saved.selectedNIK;
+      // Rewrite the old cache with a narrow allowlist; no full stock records, recent units, names or VIN.
+      this.saveState();
+    } catch {}
   },
-
   saveState() {
-    const toSave = { ...this.state };
-    delete toSave.stockUnits; delete toSave.stockIndex; delete toSave.history;
-    try { localStorage.setItem('suzuki_hub_state_dec2026', JSON.stringify(toSave)); } catch (e) {}
+    const {category,model,type}=this.state.last;
+    const safe={last:{category,model,type},selectedNIK:this.state.selectedNIK};
+    try {localStorage.setItem('suzuki_hub_state_dec2026',JSON.stringify(safe));} catch {}
   },
 
   cacheDOM() {
@@ -302,6 +291,7 @@ const APP = {
   goHome() { this.navigateTo('dashboard'); },
 
   renderPage(page) {
+    if(this.dom.modalBackdrop?.classList.contains('active'))this.closeModal();
     const tpl = document.getElementById(`tpl-${page}`);
     if (!tpl) return;
     this.dom.container.innerHTML = '';
@@ -336,9 +326,33 @@ const APP = {
     c.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
   },
-  copyText(t) { navigator.clipboard?.writeText(t).then(() => this.toast('Disalin!')) ?? this.toast('Gagal', true); },
-  showModal(h) { this.dom.modalBody.innerHTML = h; this.dom.modalBackdrop.classList.add('active'); },
-  closeModal() { this.dom.modalBackdrop.classList.remove('active'); },
+  async copyText(t) {
+    try{await navigator.clipboard.writeText(String(t));this.toast('Disalin!');}
+    catch{this.toast('Tidak bisa menyalin di browser ini.',true);}
+  },
+  showModal(h) {
+    if(!this.dom.modalBackdrop.classList.contains('active'))this.modalFocus=document.activeElement;
+    this.dom.modalBody.innerHTML=h;
+    this.dom.modalBackdrop.classList.add('active');
+    $('stock-modal-close')?.focus();
+    if(!this.modalKeys){
+      this.modalKeys=(e)=>{
+        if(e.key==='Escape'){e.preventDefault();this.closeModal();return;}
+        if(e.key!=='Tab')return;
+        const items=[...this.dom.modalBackdrop.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')];
+        if(!items.length)return;
+        if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1).focus();}
+        else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0].focus();}
+      };
+      document.addEventListener('keydown',this.modalKeys);
+    }
+  },
+  closeModal() {
+    this.dom.modalBackdrop.classList.remove('active');
+    if(this.modalKeys){document.removeEventListener('keydown',this.modalKeys);this.modalKeys=null;}
+    if(this.modalFocus?.isConnected)this.modalFocus.focus();
+    this.modalFocus=null;
+  },
 
   normalizeType(t) {
     if (!t) return '';
@@ -399,10 +413,22 @@ const APP = {
     if (u.includes('biru')||u.includes('blue')) return 'blue';
     return 'silver';
   },
-  parseModelType(raw, typeHint = '') {
+  parseModelType(raw,typeHint='') {
+    const modelKey=x=>String(x||'').toUpperCase().replace(/[\s-]+/g,'');
+    const rules=Object.values(this.db.priceIndex);
+    const wantedModel=modelKey(raw),wantedType=this.normalizeType(typeHint);
+    const explicit=typeHint?rules.filter(x=>modelKey(x.model)===wantedModel&&this.normalizeType(x.type)===wantedType):[];
+    if(explicit.length===1)return {model:explicit[0].model,type:explicit[0].type};
+    const mapModel={'XL-7 MC Hybrid':'XL-7 Hybrid','XL-7 MC':'XL-7'};
+    const align=(m,t)=>{
+      const nm=mapModel[m]||m, nt=this.normalizeType(t);
+      const hits=rules.filter(x=>x.model===nm&&this.normalizeType(x.type)===nt);
+      if(hits.length===1)return {model:hits[0].model,type:hits[0].type};
+      return {model:m,type:t||''};
+    };
     let s = (raw + ' ' + typeHint).toUpperCase().replace(/[.,\/\\_\-()\[\]{}]/g,' ').replace(/\s+/g,' ').trim();
     s = s.replace(/\b20(2[3-9]|3[0-9])\b/g,'').replace(/\bNIK\s*2[56]\b/gi,'').replace(/\bMY\s*2[56]\b/gi,'');
-    s = s.replace(/\s+/g,' ').replace(/\b2TONE\b/g,'TWO TONE').replace(/\b2 TONE\b/g,'TWO TONE').replace(/\b5 DOORS\b/g,'5 DOOR').replace(/\b3 DOORS\b/g,'3 DOOR');
+    s = s.replace(/\bXL\s*7\b/g,'XL7').replace(/\s+/g,' ').replace(/\b2TONE\b/g,'TWO TONE').replace(/\b2 TONE\b/g,'TWO TONE').replace(/\b5 DOORS\b/g,'5 DOOR').replace(/\b3 DOORS\b/g,'3 DOOR');
     for (const p of this.db.modelPatterns) {
       if (p.regex.test(s)) {
         let type = p.extract(s).replace(/\s+/g,' ').trim();
@@ -411,7 +437,7 @@ const APP = {
         else if (tu.includes('GLX AT TWO TONE WHITE')) type = 'GLX AT (Two Tone White & Black)';
         else if (tu.includes('GLX AT TWO TONE')) type = 'GLX AT (Two Tone)';
         else if (tu.includes('GLX AT')) type = 'GLX AT';
-        return { model: p.model, type: type || '' };
+        return align(p.model,type);
       }
     }
     // Fallback: cari model di priceIndex
@@ -431,12 +457,34 @@ const APP = {
   },
   updateFooter() {
     this.dom.footerInfo.textContent = `OTR: ${PERIOD}`;
-    this.dom.footerStock.textContent = `Stock: ${this.state.stockDate||'belum diunggah'} | ${this.state.stockUnits.length||0} unit`;
+    this.dom.footerStock.textContent = `Stok: ${this.state.stockDate?'dimuat '+this.state.stockDate:'belum diunggah'} | ${this.state.stockUnits.length||0} unit`;
   },
-  addRecentView(u) { this.state.recentViews = this.state.recentViews.filter(x=>x.idx!==u.idx); this.state.recentViews.unshift(u); if(this.state.recentViews.length>10) this.state.recentViews.pop(); this.saveState(); },
-  toggleFavorite(u) { const i=this.state.favorites.findIndex(x=>x.idx===u.idx); i>=0 ? this.state.favorites.splice(i,1) : this.state.favorites.push(u); this.saveState(); },
-  isFavorite(idx) { return this.state.favorites.some(x=>x.idx===idx); },
-  addKreditHistory(s) { this.state.kreditHistory.unshift(s); if(this.state.kreditHistory.length>20) this.state.kreditHistory.pop(); this.saveState(); },
+  stockKey(u) { return String(u?.noRangka||'').trim().toUpperCase(); },
+  recentUnit(u) { return {key:this.stockKey(u),model:u.model,type:u.type}; },
+  addRecentView(u) {
+    const unit=this.recentUnit(u); if(!unit.key)return;
+    this.state.recentViews=[unit,...this.state.recentViews.filter(x=>x.key!==unit.key)].slice(0,10);
+  },
+  toggleFavorite(u) {
+    const unit=this.recentUnit(u); if(!unit.key)return;
+    const f=this.state.favorites,i=f.findIndex(x=>x.key===unit.key);
+    if(i>=0)f.splice(i,1);else f.push(unit);
+  },
+  isFavorite(idx) {
+    const key=this.stockKey(this.state.stockUnits[idx]);
+    return !!key&&this.state.favorites.some(x=>x.key===key);
+  },
+  stockAvailability(u) {
+    const doNo=String(u?.noDO||'').trim();
+    const hasDO=doNo!==''&&!/^(?:0+|[-–—]+|N\/?A|NONE|BELUM)$/i.test(doNo);
+    return hasDO?{label:'Ada DO · cek status',className:'badge-has-do'}:{label:'Tercatat · cek stok',className:'badge-stock-listed'};
+  },
+  addKreditHistory(s) {
+    this.state.kreditHistory=[s,...this.state.kreditHistory.filter(x=>
+      !(x.leasing===s.leasing&&x.model===s.model&&x.type===s.type&&x.tenor===s.tenor&&x.dpBayar===s.dpBayar&&x.angsuran===s.angsuran))
+    ].slice(0,20);
+  },
+
   // ---------- DASHBOARD ----------
   initDashboard() {
     const all = this.state.stockUnits;
@@ -473,7 +521,7 @@ const APP = {
     this.navigateTo('pricelist');
   },
 
-  updateNIKDropdown(cid, model, type) {
+  updateNIKDropdown(cid, model, type, preferred = null) {
     const dd = document.getElementById(cid);
     if (!dd) return;
     dd.innerHTML = '<option value="">-- Pilih NIK --</option>';
@@ -483,7 +531,7 @@ const APP = {
     if (!pd) return;
     dd.innerHTML = '<option value="nik26">NIK 26</option><option value="nik25">NIK 25</option>';
     dd.disabled = false;
-    dd.value = pd.nik25 && !pd.nik26 ? 'nik25' : 'nik26';
+    dd.value = ['nik25','nik26'].includes(preferred) ? preferred : pd.nik25 && !pd.nik26 ? 'nik25' : 'nik26';
   },
   initPricelist() {
     const c = $('cat-select'); if (!c) return;
@@ -528,15 +576,15 @@ const APP = {
     types.forEach(t => s.innerHTML += `<option value="${t}">${t}</option>`);
     if (this.state.last.type && types.includes(this.state.last.type)) {
       s.value = this.state.last.type;
-      this.showPriceAndStock();
+      this.showPriceAndStock(true);
     }
     this.saveState();
   },
-  showPriceAndStock() {
+  showPriceAndStock(restoreNIK = false) {
     const model = $('model-select')?.value, type = $('type-select')?.value;
     if (!model || !type) { $('price-display')?.classList.add('hidden'); this.state.selectedPrice=null; return; }
     this.state.last.type = type;
-    this.updateNIKDropdown('nik-dropdown', model, type);
+    this.updateNIKDropdown('nik-dropdown', model, type, restoreNIK ? this.state.selectedNIK : null);
     const ns = $('nik-selector'), nd = $('nik-dropdown');
     if (ns && nd) ns.classList.toggle('hidden', nd.disabled);
     if (nd && !nd.disabled) this.state.selectedNIK = nd.value;
@@ -550,7 +598,9 @@ const APP = {
     if (nd && !nd.disabled) this.state.selectedNIK = nd.value;
     const key = model + '|' + type, pd = this.db.priceIndex[key];
     if (!pd) return;
-    const d = pd[this.state.selectedNIK];
+    const current = this.promoActive();
+    const d = current ? pd[this.state.selectedNIK] : null;
+    this.saveState();
     const disp = $('price-display'); if (disp) disp.classList.remove('hidden');
     this.state.selectedPrice = { model, type, otr: pd.otr, nett: d?.nett ?? null };
     const c = $('price-content');
@@ -559,6 +609,7 @@ const APP = {
     const nik = this.state.selectedNIK === 'nik25' ? 'NIK 25' : 'NIK 26';
     c.innerHTML = `<div class="quote-intro"><span class="quote-kicker">PLAT H &amp; K</span><span class="quote-chip">${nik}</span></div>
       <h2 class="quote-title">${model} ${type}</h2>
+      ${current?'':'<p class="data-note">Masa pricelist berakhir. OTR hanya referensi; harga nett menunggu data baru.</p>'}
       <div class="nett-hero"><span>Harga Nett</span><strong>${this.fRupiah(d?.nett)}</strong></div>
       <div class="price-breakdown">`
       + this.creditLine('Harga OTR', this.fRupiah(pd.otr))
@@ -567,43 +618,9 @@ const APP = {
       + `<div class="price-breakdown-total">${this.creditLine('Total diskon', promo)}</div></div>`;
   },
   findStockUnits(model, type) {
-    if (!model || !type) return [];
-    const normalizedModel = this.normalizeModel(model);
-    const normalizedType = this.normalizeType(type);
-    const aggressiveType = this.normalizeTypeAggressive(type);
-    let units = [];
-    units = this.state.stockUnits.filter(u => this.normalizeModel(u.model) === normalizedModel && u.normalizedType === normalizedType);
-    if (units.length) return units;
-    units = this.state.stockUnits.filter(u => this.normalizeModel(u.model) === normalizedModel && this.normalizeTypeAggressive(u.type) === aggressiveType);
-    if (units.length) return units;
-    units = this.state.stockUnits.filter(u => {
-      const um = this.normalizeModel(u.model);
-      const ut = this.normalizeTypeAggressive(u.type);
-      const modelMatch = um.includes(normalizedModel) || normalizedModel.includes(um);
-      const typeMatch = ut.includes(aggressiveType) || aggressiveType.includes(ut);
-      return modelMatch && typeMatch;
-    });
-    if (units.length) return units;
-    const typeKeywords = aggressiveType.match(/[A-Z0-9]+/g) || [aggressiveType];
-    units = this.state.stockUnits.filter(u => {
-      const um = this.normalizeModel(u.model);
-      const modelMatch = um.includes(normalizedModel) || normalizedModel.includes(um) || um === normalizedModel;
-      if (!modelMatch) return false;
-      const ut = this.normalizeTypeAggressive(u.type);
-      return typeKeywords.every(kw => ut.includes(kw));
-    });
-    // Tahap 5: pencarian liar di searchKey
-    const modelKeywords = model.toUpperCase().split(/\s+/).filter(k => k.length > 1);
-    const typeKeywordsFull = type.toUpperCase().split(/\s+/).filter(k => k.length > 1);
-    if (modelKeywords.length && typeKeywordsFull.length) {
-      units = this.state.stockUnits.filter(u => {
-        const haystack = (u.searchKey || '').toUpperCase();
-        const modelOk = modelKeywords.every(kw => haystack.includes(kw));
-        const typeOk = typeKeywordsFull.every(kw => haystack.includes(kw));
-        return modelOk && typeOk;
-      });
-    }
-    return units;
+    if(!model||!type)return [];
+    const canonical=s=>String(s||'').trim().toUpperCase().replace(/\s+/g,' ');
+    return this.state.stockUnits.filter(u=>canonical(u.model)===canonical(model)&&u.normalizedType===this.normalizeType(type));
   },
   showStockSummary() {
     const model = $('model-select')?.value, type = $('type-select')?.value;
@@ -612,20 +629,20 @@ const APP = {
     const c = $('stock-summary-pricelist'); if (!c) return;
     if (!this.state.stockDate) { c.innerHTML = '<p class="data-note">Stok belum tersedia. Unggah daftar stok untuk mengecek.</p>'; return; }
     if (!units.length) {
-      c.innerHTML = '<div style="margin-top:0.5rem;padding:0.7rem;background:#F1F5F9;border-radius:10px;text-align:center;color:#64748B;">Tidak ditemukan dalam file stok</div>';
+      c.innerHTML = '<div style="margin-top:0.5rem;padding:0.7rem;background:#F1F5F9;border-radius:10px;text-align:center;color:#64748B;">Tipe ini tidak ditemukan persis di file stok</div>';
       return;
     }
-    const wm = {};
+    const wm = Object.create(null);
     units.forEach(u => {
       const w = this.getColorName(u.warna) || u.warna || 'Lainnya';
-      if (!wm[w]) wm[w] = { nik25: 0, nik26: 0, total: 0 };
+      if (!wm[w]) wm[w] = { nik25: 0, nik26: 0, total: 0, doUnits: 0 };
       if (u.nikGroup === '25') wm[w].nik25++; else if (u.nikGroup === '26') wm[w].nik26++;
-      wm[w].total++;
+      wm[w].total++; if(this.stockAvailability(u).className==='badge-has-do')wm[w].doUnits++;
     });
-    let h = `<div style="margin-top:0.5rem;padding:0.7rem;background:#F8FAFC;border-radius:10px;"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span class="badge badge-ready">🟢 ${units.length} Unit Ready</span></div>`;
+    let h = `<div style="margin-top:0.5rem;padding:0.7rem;background:#F8FAFC;border-radius:10px;"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span class="badge badge-ready">${units.length} unit tercatat</span></div>`;
     for (const [w, d] of Object.entries(wm)) {
       const cls = this.getColorClass(w);
-      h += `<div style="display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0;font-size:0.8rem;border-bottom:1px solid #F1F5F9;"><span class="color-dot ${cls}"></span> <strong>${w}</strong> (${d.total}) ${d.nik25?`<span class="badge badge-nik25">NIK 25 · ${d.nik25}</span>`:''} ${d.nik26?`<span class="badge badge-nik26">NIK 26 · ${d.nik26}</span>`:''}</div>`;
+      h += `<div style="display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0;font-size:0.8rem;border-bottom:1px solid #F1F5F9;"><span class="color-dot ${cls}"></span> <strong>${this.escapeStockText(w)}</strong> (${d.total}) ${d.doUnits?`<span class="badge badge-has-do">${d.doUnits} ada DO</span>`:''} ${d.nik25?`<span class="badge badge-nik25">NIK 25 · ${d.nik25}</span>`:''} ${d.nik26?`<span class="badge badge-nik26">NIK 26 · ${d.nik26}</span>`:''}</div>`;
     }
     c.innerHTML = h + '</div>';
   },
@@ -827,6 +844,7 @@ const APP = {
   hitungManualPerLeasing() {
     const leasing=$('manual-leasing-select')?.value,model=$('manual-model')?.value,type=$('manual-type')?.value;
     const r=$('manual-result'),box=$('manual-dp-box'),hint=$('manual-dp-min');
+    this.lastManualSummary=null;
     if(!r||!box||!hint)return;
     const t=Number($('manual-tenor')?.value),nik=$('manual-nik-dropdown')?.value,pd=this.db.priceIndex[model+'|'+type];
     if(!leasing||!pd||!t){r.innerHTML='';box.classList.add('hidden');return;}
@@ -869,6 +887,28 @@ const APP = {
         +'<details class="manual-extra"><summary>Rincian & paket acuan</summary>'+details+card.html+'</details></section>';
     };
     r.innerHTML=plan.state==='exact'?plan.cards.map(x=>render(x,true)).join(''):render(plan.ref,false);
+    const ref=plan.state==='exact'?plan.cards[0]:plan.ref;
+    const monthly=plan.state==='exact'?ref.p.angsuran:plan.monthly;
+    const final=plan.state==='exact'?ref.p.angsuranAkhir:plan.final;
+    const total=plan.state==='exact'?ref.c.total:plan.total;
+    if(monthly!=null&&(plan.state!=='exact'||plan.cards?.length===1)) {
+      this.lastManualSummary={model,type,leasing,tenor:t,dpBayar:dp,angsuran:monthly,totalInvestasi:total,final:final||0,
+        count:final?11:ref.p.leasing==='BCA'?ref.p.jumlahAngsuran:t,estimate:plan.state!=='exact'};
+      r.insertAdjacentHTML('beforeend','<button type="button" class="btn-outline btn-sm copy-credit" onclick="APP.copyManualSummary()">Salin ringkasan</button>');
+    }
+  },
+
+  async copyManualSummary() {
+    const m=this.lastManualSummary;
+    if(!m)return;
+    const caption=[m.model+' '+m.type+' · '+m.leasing+' · '+m.tenor+' bulan','DP Bayar: '+this.fRupiah(m.dpBayar),
+      (m.estimate?'Estimasi angsuran: ':'Angsuran tabel: ')+this.fRupiah(m.angsuran)+'/bulan'
+        +(m.final?' × 11':m.leasing==='BCA'?' (× '+m.count+' tercantum di tabel)':''),
+      ...(m.final?['Angsuran ke-12'+(m.estimate?' (estimasi)':'')+': '+this.fRupiah(m.final)]:[]),
+      ...(m.totalInvestasi!=null?['Total investasi'+(m.estimate?' (estimasi)':'')+': '+this.fRupiah(m.totalInvestasi)]:[]),
+      'Konfirmasi ke leasing sebelum penawaran.'].join('\n');
+    try{await navigator.clipboard.writeText(caption);this.addKreditHistory(m);this.toast('Ringkasan disalin.');}
+    catch{this.toast('Gagal menyalin. Pilih teks hasil untuk menyalin manual.',true);}
   },
 
   // ---------- STOCK ----------
@@ -887,7 +927,21 @@ const APP = {
     }
   },
 
-  handleStockUpload(input) {
+  loadStockReader() {
+    if(typeof XLSX!=='undefined')return Promise.resolve();
+    if(this.stockReaderPromise)return this.stockReaderPromise;
+    this.stockReaderPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js';
+      script.integrity='sha384-7hwyYzxURfZMLwHgvEKrYEmM5tX+1DVWK5iDR4R69bOQeY90Q8B8n9Cobuyqybhw';
+      script.crossOrigin='anonymous';script.async=true;
+      script.onload=()=>typeof XLSX==='undefined'?reject(new Error('Pembaca Excel tidak tersedia.')):resolve();
+      script.onerror=()=>{script.remove();reject(new Error('Pembaca Excel gagal dimuat. Periksa koneksi, lalu coba lagi.'));};
+      document.head.appendChild(script);
+    }).catch(err=>{this.stockReaderPromise=null;throw err;});
+    return this.stockReaderPromise;
+  },
+  async handleStockUpload(input) {
     const file = input.files[0];
     if (!file) return;
     this.state.activeFileName = file.name;
@@ -895,11 +949,23 @@ const APP = {
       const s = $('upload-status'); if (s) s.innerHTML = '❌ Format tidak didukung. Gunakan .xlsx atau .xls';
       return;
     }
+    const job=this.stockImportJob=(this.stockImportJob||0)+1;
+    try {
+      if(typeof XLSX==='undefined'){
+        const label=$('upload-status');if(label)label.textContent='Menyiapkan pembaca Excel…';
+        await this.loadStockReader();
+      }
+    } catch(err) {
+      const label=$('upload-status');if(job===this.stockImportJob&&label)label.textContent=err.message;
+      input.value='';return;
+    }
+    if(job!==this.stockImportJob)return;
     const pc = $('upload-progress-container'); if (pc) pc.classList.remove('hidden');
     this.setProgressStep(0, 'Membaca File');
     const reader = new FileReader();
     const startTime = performance.now();
     reader.onload = e => {
+      if(job!==this.stockImportJob)return;
       try {
         this.setProgressStep(1, 'Parsing Data');
         const data = new Uint8Array(e.target.result);
@@ -925,25 +991,15 @@ const APP = {
         let headers = rows[headerIdx].map(h => String(h || '').toUpperCase().trim());
         if (secondRowIdx !== -1) {
           const sr = rows[secondRowIdx].map(h => String(h || '').toUpperCase().trim());
-          headers = headers.map((h, i) => (h + ' ' + (sr[i] || '')).trim());
+          headers = Array.from({length:Math.max(headers.length,sr.length)},(_,i)=>((headers[i]||'')+' '+(sr[i]||'')).trim());
         }
 
         const col = this.mapColumns(headers);
         if (col.model === -1) throw new Error('Kolom MODEL tidak ditemukan. Header: ' + headers.join(', '));
         if (col.nik === -1) throw new Error('Kolom NIK tidak ditemukan. Header: ' + headers.join(', '));
 
-        let startRow = -1;
-        const minSearch = secondRowIdx !== -1 ? secondRowIdx + 1 : headerIdx + 1;
-        for (let i = minSearch; i < rows.length; i++) {
-          const row = rows[i];
-          if (!row || row.every(c => !String(c || '').trim())) continue;  // ✅ perbaikan baris kosong
-          const noRangkaCell = String(row[col.noRangka] || '').trim();
-          if (noRangkaCell) {
-            startRow = i;
-            break;
-          }
-        }
-        if (startRow === -1) startRow = minSearch;
+        if (col.noRangka===-1||col.noMesin===-1) throw new Error('Kolom nomor rangka dan mesin harus tersedia.');
+        const startRow=(secondRowIdx===-1?headerIdx:secondRowIdx)+1;
 
         const newUnits = [];
         const seenRangka = new Set(), seenMesin = new Set();
@@ -999,10 +1055,9 @@ const APP = {
           let warna = String(row[col.warna] || '').trim();
           if (!warna) warna = 'Tidak Diketahui';
 
-          if (seenRangka.has(noRangka)) { duplikat++; continue; }
-          if (seenMesin.has(noMesin)) { duplikat++; continue; }
-          seenRangka.add(noRangka);
-          seenMesin.add(noMesin);
+          const rangkaKey=noRangka.toUpperCase(),mesinKey=noMesin.toUpperCase();
+          if(seenRangka.has(rangkaKey)||seenMesin.has(mesinKey)){duplikat++;continue;}
+          seenRangka.add(rangkaKey);seenMesin.add(mesinKey);
 
           const normalizedType = this.normalizeType(resolved.type);
           const searchKey = `${resolved.model} ${resolved.type} ${warna} ${noRangka} ${noMesin}`.toLowerCase();
@@ -1019,17 +1074,16 @@ const APP = {
             gd: String(row[col.gd] || '').trim(),
             noDO: String(row[col.noDO] || '').trim(),
             tanggal: String(row[col.tanggal] || '').trim(),
-            customer: String(row[col.customer] || '').trim(),
-            sales: String(row[col.sales] || '').trim(),
-            salesHead: String(row[col.salesHead] || '').trim(),
             keterangan: String(row[col.keterangan] || '').trim(),
-            status: 'READY',
             searchKey
           });
         }
 
         this.setProgressStep(3, 'Import Database');
         this.state.stockUnits = newUnits;
+        const liveKeys=new Set(newUnits.map(u=>this.stockKey(u)));
+        this.state.favorites=this.state.favorites.filter(item=>liveKeys.has(item.key));
+        this.state.recentViews=this.state.recentViews.filter(item=>liveKeys.has(item.key));
         this.buildStockIndex();
         const endTime = performance.now();
         this.state.importTime = ((endTime - startTime) / 1000).toFixed(2);
@@ -1060,13 +1114,14 @@ const APP = {
       } catch (err) {
         console.error(err);
         const status = $('upload-status');
-        if (status) status.innerHTML = `❌ ${err.message}`;
+        if (status) status.textContent = `Gagal memuat file: ${err.message}`;
         $('upload-progress-container')?.classList.add('hidden');
       }
     };
     reader.onerror = () => {
+      if(job!==this.stockImportJob)return;
       const status = $('upload-status');
-      if (status) status.innerHTML = '❌ Gagal membaca file.';
+      if (status) status.textContent = 'Gagal membaca file.';
       $('upload-progress-container')?.classList.add('hidden');
     };
     reader.readAsArrayBuffer(file);
@@ -1074,20 +1129,20 @@ const APP = {
   },
 
   findHeaderRows(rows) {
-    const keywords = ['MODEL', 'NIK', 'RANGKA', 'MESIN', 'TYPE', 'WARNA', 'GD', 'NO'];
-    for (let i = 0; i < rows.length - 1; i++) {
-      const row1 = (rows[i] || []).map(c => String(c || '').toUpperCase().trim());
-      const row2 = (rows[i + 1] || []).map(c => String(c || '').toUpperCase().trim());
-      const combined = row1.map((cell, idx) => (cell + ' ' + (row2[idx] || '')).trim());
-      const matched = keywords.filter(k => combined.some(t => t.includes(k)));
-      if (matched.length >= 3) return { headerIdx: i, secondRowIdx: i + 1 };
+    const normal=v=>String(v??'').toUpperCase().trim();
+    const columns=['model','nik','noRangka','noMesin'];
+    const subtokens=new Set(['DO','KEDATANGAN','STOCK','CUSTOMER','SALES','TERIMA UNIT','UNIT','RANGKA','MESIN','TAHUN','NIK','TIPE','TYPE']);
+    const all=(c)=>columns.every(x=>c[x]>=0);
+    for(let i=0;i<rows.length;i++) {
+      const r=(rows[i]||[]).map(normal),next=(rows[i+1]||[]).map(normal),base=this.mapColumns(r);
+      const subCount=next.filter(x=>subtokens.has(x)).length;
+      const looksLikeData=base.noRangka>=0&&base.noMesin>=0&&!!next[base.noRangka]&&!!next[base.noMesin]
+        &&!subtokens.has(next[base.noRangka])&&!subtokens.has(next[base.noMesin]);
+      const combo=Array.from({length:Math.max(r.length,next.length)},(_,n)=>((r[n]||'')+' '+(next[n]||'')).trim());
+      if(columns.filter(k=>base[k]>=0).length>=2&&subCount>=2&&!looksLikeData&&all(this.mapColumns(combo)))return {headerIdx:i,secondRowIdx:i+1};
+      if(all(base))return {headerIdx:i,secondRowIdx:-1};
     }
-    for (let i = 0; i < rows.length; i++) {
-      const texts = (rows[i] || []).map(c => String(c || '').toUpperCase().trim());
-      const matched = keywords.filter(k => texts.some(t => t.includes(k)));
-      if (matched.length >= 2) return { headerIdx: i, secondRowIdx: -1 };
-    }
-    throw new Error('Header tidak ditemukan. Pastikan kolom Model dan NIK ada.');
+    throw new Error('Header tidak ditemukan. Pastikan ada Model, NIK, Rangka, dan Mesin.');
   },
 
   mapColumns(headers) {
@@ -1171,7 +1226,7 @@ const APP = {
   fillSelect(id, opts) {
     const sel = $(id); if (!sel) return;
     sel.innerHTML = '<option value="">Semua</option>';
-    opts.forEach(o => sel.innerHTML += `<option value="${o}">${o}</option>`);
+    opts.forEach(o=>{const x=document.createElement('option');x.value=String(o);x.textContent=String(o);sel.appendChild(x);});
   },
 
   onStockModelChange() {
@@ -1212,6 +1267,8 @@ const APP = {
         filtered = units;
       }
     }
+    if(fNik)filtered=filtered.filter(u=>u.nikGroup===fNik);
+    if(fType)filtered=filtered.filter(u=>u.normalizedType===this.normalizeType(fType));
     if (fColor) filtered = filtered.filter(u => this.getColorName(u.warna) === fColor);
     if (search) filtered = filtered.filter(u => u.searchKey && u.searchKey.includes(search));
     const count = $('filter-count'); if (count) count.textContent = `${filtered.length} unit ditemukan`;
@@ -1219,36 +1276,40 @@ const APP = {
     list.classList.remove('hidden');
     if (!filtered.length) { list.innerHTML = '<div class="card">Tidak ada unit.</div>'; return; }
     list.innerHTML = filtered.map(u => {
-      const fav = this.isFavorite(u.idx);
-      return `<div class="card" style="cursor:pointer;padding:0.7rem;" onclick="APP.showStockDetail(${u.idx})">
+      const fav = this.isFavorite(u.idx),status=this.stockAvailability(u),esc=x=>this.escapeStockText(x);
+      return `<button class="card stock-list-button" type="button" onclick="APP.showStockDetail(${u.idx})">
         <div style="display:flex;align-items:flex-start;gap:0.5rem;">
           <span style="font-size:1.4rem;">🚗</span>
-          <div style="flex:1;"><strong>${u.model}</strong><div style="font-size:0.8rem;color:#334155;">${u.type}</div>
-          <div style="font-size:0.7rem;color:#64748B;"><span class="color-dot ${this.getColorClass(u.warna)}"></span> ${this.getColorName(u.warna)||u.warna} ${u.nikGroup!=='unknown'?`<span class="badge badge-nik${u.nikGroup}">NIK ${u.nikGroup}</span>`:''}</div>
-          <div style="font-size:0.65rem;color:#94A3B8;">📍 ${u.gd||'-'}</div></div>
-          <span class="badge badge-ready">READY</span>${fav?' <span class="fav-star">⭐</span>':''}
-        </div></div>`;
+          <div style="flex:1;"><strong>${esc(u.model)}</strong><div style="font-size:0.8rem;color:#334155;">${esc(u.type)}</div>
+          <div style="font-size:0.7rem;color:#64748B;"><span class="color-dot ${this.getColorClass(u.warna)}"></span> ${esc(this.getColorName(u.warna)||u.warna)} ${u.nikGroup!=='unknown'?`<span class="badge badge-nik${u.nikGroup}">NIK ${u.nikGroup}</span>`:''}</div>
+          <div style="font-size:0.65rem;color:#94A3B8;">📍 ${esc(u.gd||'-')}</div></div>
+          <span class="badge ${status.className}">${status.label}</span>${fav?' <span class="fav-star">⭐</span>':''}
+        </div></button>`;
     }).join('');
     this.saveState();
   },
 
   showStockDetail(idx) {
-    const u = this.state.stockUnits[idx];
-    if (!u) return;
+    const u=this.state.stockUnits[idx];if(!u)return;
     this.addRecentView(u);
-    const cn = this.getColorName(u.warna) || u.warna;
-    const fav = this.isFavorite(idx);
-    const hasPrev = idx > 0, hasNext = idx < this.state.stockUnits.length - 1;
-    let h = `<h3>${u.model}</h3><p><strong>Type:</strong> ${u.type}</p><p><strong>Warna:</strong> <span class="color-dot ${this.getColorClass(u.warna)}"></span> ${cn}</p>
-    <p><strong>NIK:</strong> ${u.nik||'-'} (${u.nikGroup})</p>
-    <button class="btn-sm" onclick="APP.toggleFavoriteFromModal(${idx})">${fav?'★ Hapus Favorit':'☆ Favorit'}</button>
-    <div class="divider"></div><p><strong>GD:</strong> ${u.gd||'-'}</p><p><strong>No Rangka:</strong> ${u.noRangka||'-'} <button class="btn-sm" onclick="APP.copyText('${u.noRangka}')">Copy</button></p>
-    <p><strong>No Mesin:</strong> ${u.noMesin||'-'} <button class="btn-sm" onclick="APP.copyText('${u.noMesin}')">Copy</button></p>
-    <p><strong>No DO:</strong> ${u.noDO||'-'}</p><p><strong>Tanggal DO:</strong> ${u.tanggal||'-'}</p>
-    <div class="divider"></div><p><strong>Customer:</strong> ${u.customer||'-'}</p><p><strong>Sales:</strong> ${u.sales||'-'}</p>
-    <p><strong>Sales Head:</strong> ${u.salesHead||'-'}</p><p><strong>Keterangan:</strong> ${u.keterangan||'-'}</p>
-    <div class="flex-row" style="margin-top:0.8rem;">${hasPrev?`<button class="btn-outline btn-sm" onclick="APP.showStockDetail(${idx-1})">← Sebelumnya</button>`:''}${hasNext?`<button class="btn-outline btn-sm" onclick="APP.showStockDetail(${idx+1})">Berikutnya →</button>`:''}</div>`;
+    const esc=x=>this.escapeStockText(x||'—'),name=this.getColorName(u.warna)||u.warna;
+    const status=this.stockAvailability(u);
+    const row=(label,value)=>'<p><strong>'+label+':</strong> '+esc(value)+'</p>';
+    const copy=(label,value,field)=>'<p><strong>'+label+':</strong> '+esc(value)+' <button type="button" class="btn-sm" onclick="APP.copyStockField('+idx+',\''+field+'\')">Salin</button></p>';
+    let h='<h3 id="stock-modal-title">'+esc(u.model)+'</h3><p><span class="badge '+status.className+'">'+status.label+'</span></p>'
+      +row('Tipe',u.type)+row('Warna',name)+row('NIK',u.nik)
+      +'<button type="button" class="btn-sm" onclick="APP.toggleFavoriteFromModal('+idx+')">'+(this.isFavorite(idx)?'★ Hapus Favorit':'☆ Favorit')+'</button>'
+      +'<div class="divider"></div>'+row('Gudang',u.gd)+copy('No Rangka',u.noRangka,'noRangka')+copy('No Mesin',u.noMesin,'noMesin')
+      +row('No DO',u.noDO)+row('Tanggal DO',u.tanggal)+row('Keterangan',u.keterangan)
+      +'<p class="data-note">Status mengikuti file yang dimuat; cek gudang sebelum menjanjikan unit.</p>'
+      +'<div class="flex-row">'+(idx>0?'<button type="button" class="btn-outline btn-sm" onclick="APP.showStockDetail('+(idx-1)+')">← Sebelumnya</button>':'')
+      +(idx<this.state.stockUnits.length-1?'<button type="button" class="btn-outline btn-sm" onclick="APP.showStockDetail('+(idx+1)+')">Berikutnya →</button>':'')+'</div>';
     this.showModal(h);
+  },
+  copyStockField(idx, field) {
+    if(!['noRangka','noMesin'].includes(field))return;
+    const value=this.state.stockUnits[idx]?.[field];
+    if(value)this.copyText(value);
   },
 
   toggleFavoriteFromModal(idx) {
@@ -1258,7 +1319,8 @@ const APP = {
     this.showStockDetail(idx);
   },
 
-  downloadTemplate() {
+  async downloadTemplate() {
+    try{await this.loadStockReader();}catch(error){this.toast(error.message,true);return;}
     const headers = ['Model', 'Type', 'NIK', 'Warna', 'No Rangka', 'No Mesin', 'GD', 'No DO', 'Tanggal', 'Customer', 'Sales', 'Sales Head', 'Keterangan'];
     const ws = XLSX.utils.aoa_to_sheet([headers]);
     const wb = XLSX.utils.book_new();
@@ -1290,7 +1352,7 @@ const APP = {
       <p>Pricelist: ${PERIOD}</p>
       <p>Stok: ${stockInfo}</p>
       <p>Favorit: ${this.state.favorites.length}</p>
-      <p>Riwayat Simulasi: ${this.state.kreditHistory.length}</p>
+      <p>Simulasi disalin (sesi ini): ${this.state.kreditHistory.length}</p>
       <p><strong>Dikembangkan oleh:</strong> Heru Prasetyo</p>
       <p><strong>Perusahaan:</strong> PT Sunmotor Indosentra Trada Semarang</p>
       <button class="btn-outline btn-sm btn-block" onclick="APP.clearCache()">🗑️ Hapus Cache & Reset</button>
@@ -1298,6 +1360,7 @@ const APP = {
   },
 
   clearCache() {
+    if(!window.confirm('Hapus preferensi, stok sementara, dan riwayat sesi di perangkat ini?'))return;
     localStorage.removeItem("suzuki_hub_state_dec2026");
     this.state.stockUnits = []; this.state.favorites = []; this.state.recentViews = []; this.state.kreditHistory = [];
     this.state.stockDate = null; this.state.stockIndex = null; this.state.importTime = 0;

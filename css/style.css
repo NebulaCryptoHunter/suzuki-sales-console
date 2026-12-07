@@ -931,3 +931,19 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
 @media(max-width:360px){
  .credit-metric.credit-metric--dp,.credit-metric.credit-metric--installment,.manual-key-metrics>[data-tone]{padding:.45rem .35rem}
 }
+
+/* Stock badges distinguish recorded units from units already tied to a DO. */
+.badge-stock-listed{background:#e7f0fb;color:#214b74}
+.badge-has-do{background:#fff0d7;color:#713d05}
+.stock-list-button{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;padding:.7rem}
+.stock-list-button:focus-visible{outline:2px solid #205bb0;outline-offset:2px}
+.stock-list-button .badge{line-height:1.25;white-space:normal}
+
+/* Lightweight circuit motif confined to the hero, below text and hit targets. */
+.sales-hero::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.38;
+ background:right center / min(62%, 520px) 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 170' fill='none'%3E%3Cg stroke='%237cc7ff' stroke-width='.8' opacity='.65'%3E%3Cpath d='M430 26h-110l-38 28h-66m214 12h-44l-36 31h-90m170 55h-137l-40-20H170m260-17h-58l-29 18h-64'/%3E%3Ccircle cx='216' cy='54' r='3'/%3E%3Ccircle cx='260' cy='97' r='3'/%3E%3Ccircle cx='170' cy='132' r='3'/%3E%3C/g%3E%3C/svg%3E");
+}
+.copy-credit{margin-top:.47rem}
+
+.stock-list-button .badge{flex:0 0 auto;max-width:42%;text-align:center}
