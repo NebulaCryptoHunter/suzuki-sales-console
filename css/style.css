@@ -764,10 +764,12 @@ body:has(.container[data-page="dashboard"]) .footer{position:static;box-shadow:n
  .sales-tile-icon{width:39px;height:39px}
  .sales-tile small{font-size:.82rem}
 }
-.developer-mark{display:flex;align-items:center;justify-content:center;gap:.42rem;flex:1 0 100%;color:#4D6580;letter-spacing:.022em;font-size:.66rem}
-.developer-logo{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:.11rem .28rem;border-radius:.35rem;background:#0E2035}
-.developer-logo img{display:block;max-width:65px;width:auto;height:27px;object-fit:contain}
-@media(max-width:500px){.footer .developer-logo img{height:22px}}
+/* Original transparent PNG, showing the emblem above its embedded wordmark. */
+.developer-mark{display:flex;align-items:center;justify-content:center;gap:.38rem;flex:1 0 100%;color:#4D6580;font-size:.72rem;line-height:1.15;white-space:nowrap}
+.developer-brand{display:inline-flex;align-items:center;gap:.2rem;color:#153653}
+.developer-brand strong{font-size:.81rem;font-weight:750}
+.developer-logo{display:block;position:relative;width:23px;height:22px;overflow:hidden;flex:0 0 23px}
+.developer-logo img{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:42px;height:30px;max-width:none}
 
 /* Labeled navigation controls for all menu screens. */
 .header-back,.header-home{align-items:center;justify-content:center;gap:.34rem;min-height:42px;flex:none;padding:.3rem .52rem;border-radius:.52rem}
@@ -810,7 +812,6 @@ body:has(.container[data-page="stock"],.container[data-page="setting"]) .footer{
  .container[data-page="dashboard"] .install-panel{margin:.61rem 0 0;padding:.32rem .4rem;border-radius:.58rem}
  .container[data-page="dashboard"] #pwa-install-button{min-height:40px}
  body:has(.container[data-page="dashboard"]) .footer{padding:.32rem .73rem max(.32rem,env(safe-area-inset-bottom));font-size:.59rem}
- body:has(.container[data-page="dashboard"]) .developer-logo img{height:20px}
 }
 @media(max-width:540px) and (max-height:630px){
  body:has(.container[data-page="dashboard"]) .header{height:51px}
