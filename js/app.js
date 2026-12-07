@@ -487,10 +487,36 @@ const APP = {
     const key=this.stockKey(this.state.stockUnits[idx]);
     return !!key&&this.state.favorites.some(x=>x.key===key);
   },
+  classifyStock(customer, notes, hasCustomerColumn) {
+    const clean = v => String(v ?? '').trim().toUpperCase().replace(/\s+/g,' ');
+    const name = clean(customer), note = clean(notes);
+    const present = v => v !== '' && !/^(?:[-–—]+|0+|N\/?A|NONE|BELUM|NULL)$/.test(v);
+    const display = v => !/\b(?:NON|BUKAN|TIDAK)\s*[- ]?\s*DISPLAY\b/.test(v)
+      && /\b(?:DISPLAY|SHOWROOM|TEST[\s-]+DRIVE)\b/.test(v);
+    const stock = /^(?:STOK|STOCK|READY)(?: UNIT)?$/;
+    const customerNamed = present(name) && !display(name) && !stock.test(name);
+    const held = /^(?:HOLD|PENDING|BOOKING|BOOKED|RESERVED|SOLD|TERJUAL|SUDAH TERJUAL|SUDAH TERJUAL KE|SUDAH DIALOKASIKAN)(?:\b|$)/;
+    // A real allocation or an explicit hold overrides the display designation.
+    if (customerNamed || held.test(note)) return 'allocated';
+    if (display(name) || display(note)) return 'display';
+    return hasCustomerColumn ? 'ready' : 'unknown';
+  },
+  stockDisplayLocation(customer, notes) {
+    const list = {SALATIGA:'Salatiga',PEMUDA:'Pemuda',PURWODADI:'Purwodadi',BLORA:'Blora',DEMAK:'Demak',JEPARA:'Jepara',BSB:'BSB',KUDUS:'Kudus',PENGGARON:'Penggaron',UNGARAN:'Ungaran',PATI:'Pati',REMBANG:'Rembang',KENDAL:'Kendal',MAJAPAHIT:'Majapahit',SEMARANG:'Semarang'};
+    const where = /\b(?:DISPLAY|SHOWROOM|TEST[\s-]+DRIVE)[\s:–-]+(?:(?:DI|DEALER|CABANG|SIT|SUZUKI)\s+)*(SALATIGA|PEMUDA|PURWODADI|BLORA|DEMAK|JEPARA|BSB|KUDUS|PENGGARON|UNGARAN|PATI|REMBANG|KENDAL|MAJAPAHIT|SEMARANG)\b/i;
+    for(const source of [customer,notes]){
+      const match=String(source??'').match(where);
+      if(match)return list[match[1].toUpperCase()];
+    }
+    return '';
+  },
   stockAvailability(u) {
-    const doNo=String(u?.noDO||'').trim();
-    const hasDO=doNo!==''&&!/^(?:0+|[-–—]+|N\/?A|NONE|BELUM)$/i.test(doNo);
-    return hasDO?{label:'Ada DO · cek status',className:'badge-has-do'}:{label:'Tercatat · cek stok',className:'badge-stock-listed'};
+    switch (u?.stockState) {
+      case 'ready': return {key:'ready',ready:true,label:'Ready',className:'badge-ready'};
+      case 'display': return {key:'display',ready:true,label:'Ready · Display'+(u.displayLocation?' '+u.displayLocation:''),className:'badge-stock-display'};
+      case 'allocated': return {key:'allocated',ready:false,label:'Terpesan / ditahan',className:'badge-stock-allocated'};
+      default: return {key:'unknown',ready:false,label:'Status belum diketahui',className:'badge-stock-listed'};
+    }
   },
   addKreditHistory(s) {
     this.state.kreditHistory=[s,...this.state.kreditHistory.filter(x=>
@@ -502,7 +528,7 @@ const APP = {
   initDashboard() {
     const all = this.state.stockUnits;
     const el = $('dashboard-stock-sub');
-    if(el)el.textContent=all.length?`${all.length} unit tercatat`:'Unggah Excel · cek unit';
+    if(el)el.textContent=all.length?`${all.filter(u=>this.stockAvailability(u).ready).length} Ready · ${all.length} tercatat`:'Unggah Excel · cek unit';
     this.renderDashboardStockChart(all);
     if (this.state.kreditHistory.length) {
       const h = this.state.kreditHistory[0];
@@ -703,16 +729,21 @@ const APP = {
       return;
     }
     const wm = Object.create(null);
+    const totals = {ready:0,display:0};
     units.forEach(u => {
       const w = this.getColorName(u.warna) || u.warna || 'Lainnya';
-      if (!wm[w]) wm[w] = { nik25: 0, nik26: 0, total: 0, doUnits: 0 };
+      if (!wm[w]) wm[w] = { nik25: 0, nik26: 0, total: 0, ready: 0, display: 0, allocated: 0, unknown: 0 };
       if (u.nikGroup === '25') wm[w].nik25++; else if (u.nikGroup === '26') wm[w].nik26++;
-      wm[w].total++; if(this.stockAvailability(u).className==='badge-has-do')wm[w].doUnits++;
+      wm[w].total++;
+      const status=this.stockAvailability(u);
+      if(status.ready){wm[w].ready++;totals.ready++;}
+      if(status.key==='display'){wm[w].display++;totals.display++;}
+      else if(!status.ready)wm[w][status.key]++;
     });
-    let h = `<div style="margin-top:0.5rem;padding:0.7rem;background:#F8FAFC;border-radius:10px;"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span class="badge badge-ready">${units.length} unit tercatat</span></div>`;
+    let h = `<div style="margin-top:0.5rem;padding:0.7rem;background:#F8FAFC;border-radius:10px;"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span class="badge badge-ready">${totals.ready} Ready</span><span>${units.length} unit tercatat${totals.display?` · termasuk ${totals.display} display`:''}</span></div>`;
     for (const [w, d] of Object.entries(wm)) {
       const cls = this.getColorClass(w);
-      h += `<div style="display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0;font-size:0.8rem;border-bottom:1px solid #F1F5F9;"><span class="color-dot ${cls}"></span> <strong>${this.escapeStockText(w)}</strong> (${d.total}) ${d.doUnits?`<span class="badge badge-has-do">${d.doUnits} ada DO</span>`:''} ${d.nik25?`<span class="badge badge-nik25">NIK 25 · ${d.nik25}</span>`:''} ${d.nik26?`<span class="badge badge-nik26">NIK 26 · ${d.nik26}</span>`:''}</div>`;
+      h += `<div style="display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0;font-size:0.8rem;border-bottom:1px solid #F1F5F9;"><span class="color-dot ${cls}"></span> <strong>${this.escapeStockText(w)}</strong> (${d.total}) ${d.ready?`<span class="badge badge-ready">${d.ready} Ready</span>`:''} ${d.display?`<span class="badge badge-stock-display">${d.display} display (termasuk Ready)</span>`:''} ${d.allocated?`<span class="badge badge-stock-allocated">${d.allocated} terpesan / ditahan</span>`:''} ${d.unknown?`<span class="badge badge-stock-listed">${d.unknown} status belum diketahui</span>`:''} ${d.nik25?`<span class="badge badge-nik25">NIK 25 · ${d.nik25}</span>`:''} ${d.nik26?`<span class="badge badge-nik26">NIK 26 · ${d.nik26}</span>`:''}</div>`;
     }
     c.innerHTML = h + '</div>';
   },
@@ -1132,6 +1163,7 @@ const APP = {
 
           const normalizedType = this.normalizeType(resolved.type);
           const searchKey = `${resolved.model} ${resolved.type} ${warna} ${noRangka} ${noMesin}`.toLowerCase();
+          const stockState = this.classifyStock(row[col.customer],row[col.keterangan],col.customer>=0);
           newUnits.push({
             idx: newUnits.length,
             model: resolved.model,
@@ -1143,6 +1175,8 @@ const APP = {
             noRangka,
             noMesin,
             gd: String(row[col.gd] || '').trim(),
+            stockState,
+            displayLocation: stockState==='display' ? this.stockDisplayLocation(row[col.customer],row[col.keterangan]) : '',
             noDO: String(row[col.noDO] || '').trim(),
             tanggal: String(row[col.tanggal] || '').trim(),
             keterangan: String(row[col.keterangan] || '').trim(),
@@ -1227,7 +1261,7 @@ const APP = {
       nik: ['NIK', 'NO NIK', 'NIK UNIT', 'TAHUN', 'MY', 'MODEL YEAR', 'TAHUN PRODUKSI', 'YEAR'],
       noDO: ['NO DO', 'NOMOR DO', 'DO', 'DELIVERY ORDER', 'SURAT JALAN'],
       tanggal: ['TANGGAL DO', 'TANGGAL', 'TGL DO', 'TGL', 'DATE', 'TANGGAL MASUK'],
-      customer: ['CUSTOMER', 'PEMBELI', 'NAMA CUSTOMER', 'NAMA PEMBELI', 'PELANGGAN', 'KONSUMEN'],
+      customer: ['CUSTOMER', 'PEMBELI', 'NAMA CUSTOMER', 'NAMA PEMBELI', 'PELANGGAN', 'KONSUMEN', 'NAMA KONSUMEN', 'NAMA PELANGGAN', 'NAMA CUSTOMER UNIT', 'NAMA CUSTOMER PEMBELI'],
       sales: ['SALES', 'NAMA SALES', 'SALESMAN', 'MARKETING', 'SALES EXECUTIVE'],
       salesHead: ['SALES HEAD', 'SUPERVISOR', 'SPV', 'KEPALA SALES', 'MANAGER'],
       keterangan: ['KETERANGAN', 'KET', 'KONDISI', 'STATUS', 'NOTE', 'CATATAN', 'REMARKS']
@@ -1238,7 +1272,7 @@ const APP = {
       const hc = String(h || '').trim().toUpperCase().replace(/[_\-.\s]+/g, ' ');
       for (const [key, al] of Object.entries(aliases)) {
         if (map[key] !== -1) continue;
-        if (al.some(a => hc.includes(a))) {
+        if (key === 'customer' ? al.includes(hc) : al.some(a => hc.includes(a))) {
           map[key] = i;
           break;
         }
@@ -1342,7 +1376,7 @@ const APP = {
     if(fType)filtered=filtered.filter(u=>u.normalizedType===this.normalizeType(fType));
     if (fColor) filtered = filtered.filter(u => this.getColorName(u.warna) === fColor);
     if (search) filtered = filtered.filter(u => u.searchKey && u.searchKey.includes(search));
-    const count = $('filter-count'); if (count) count.textContent = `${filtered.length} unit ditemukan`;
+    const count = $('filter-count'); if (count) count.textContent = `${filtered.length} unit ditemukan · ${filtered.filter(u=>this.stockAvailability(u).ready).length} Ready (termasuk display)`;
     const list = $('stock-list'); if (!list) return;
     list.classList.remove('hidden');
     if (!filtered.length) { list.innerHTML = '<div class="card">Tidak ada unit.</div>'; return; }
@@ -1372,7 +1406,7 @@ const APP = {
       +'<button type="button" class="btn-sm" onclick="APP.toggleFavoriteFromModal('+idx+')">'+(this.isFavorite(idx)?'★ Hapus Favorit':'☆ Favorit')+'</button>'
       +'<div class="divider"></div>'+row('Gudang',u.gd)+copy('No Rangka',u.noRangka,'noRangka')+copy('No Mesin',u.noMesin,'noMesin')
       +row('No DO',u.noDO)+row('Tanggal DO',u.tanggal)+row('Keterangan',u.keterangan)
-      +'<p class="data-note">Status mengikuti file yang dimuat; cek gudang sebelum menjanjikan unit.</p>'
+      +'<p class="data-note">Status mengikuti file yang dimuat, bukan nomor DO. Display termasuk Ready. Konfirmasi stok terbaru sebelum menjanjikan unit.</p>'
       +'<div class="flex-row">'+(idx>0?'<button type="button" class="btn-outline btn-sm" onclick="APP.showStockDetail('+(idx-1)+')">← Sebelumnya</button>':'')
       +(idx<this.state.stockUnits.length-1?'<button type="button" class="btn-outline btn-sm" onclick="APP.showStockDetail('+(idx+1)+')">Berikutnya →</button>':'')+'</div>';
     this.showModal(h);

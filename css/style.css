@@ -932,9 +932,10 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
  .credit-metric.credit-metric--dp,.credit-metric.credit-metric--installment,.manual-key-metrics>[data-tone]{padding:.45rem .35rem}
 }
 
-/* Stock badges distinguish recorded units from units already tied to a DO. */
+/* Status stok dari alokasi konsumen dan keterangan di Excel. */
 .badge-stock-listed{background:#e7f0fb;color:#214b74}
-.badge-has-do{background:#fff0d7;color:#713d05}
+.badge-stock-display{background:#e2f4fd;color:#084b64}
+.badge-stock-allocated{background:#fff0d7;color:#713d05}
 .stock-list-button{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;padding:.7rem}
 .stock-list-button:focus-visible{outline:2px solid #205bb0;outline-offset:2px}
 .stock-list-button .badge{line-height:1.25;white-space:normal}
