@@ -1,0 +1,13 @@
+.footer .developer-mark{display:flex;align-items:center;justify-content:center;gap:clamp(.52rem,2vw,1.05rem);padding:.26rem 0 .15rem;min-width:0;white-space:normal}
+.footer .developer-block{display:grid;justify-items:center;align-content:center;gap:0;min-width:0;text-align:center}
+.footer .developer-logo-row{display:flex;align-items:center;justify-content:center;gap:.38rem;white-space:nowrap}
+.footer .developer-logo-row .developer-original{width:clamp(80px,25vw,120px);height:auto}
+.footer .developer-owner{border-left:1px solid #a0b3c380;padding-inline-start:clamp(.52rem,2vw,1.05rem)}
+.footer .developer-owner .developer-person{white-space:nowrap;font-size:clamp(.72rem,2.6vw,.83rem);padding-top:.1rem}
+.footer .developer-contact{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:.15rem .12rem;font-size:clamp(.65rem,2.42vw,.76rem);font-weight:700;line-height:1.13;white-space:nowrap;text-decoration:underline;text-underline-offset:2px;color:#255575}
+.footer .developer-wa{gap:.22rem;color:#116849}
+body:has(.container[data-page="dashboard"]) .footer .developer-contact{color:#aadfff}
+body:has(.container[data-page="dashboard"]) .footer .developer-wa{color:#98e9c5}
+.footer .developer-contact:hover{text-decoration-thickness:2px}
+.footer .developer-contact:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:.2rem}
+@media(max-width:365px){.footer .developer-logo-row{gap:.19rem}.footer .developer-contact{font-size:.65rem}.footer .developer-wa svg{width:11px;height:11px}.footer .developer-owner .developer-person{font-size:.71rem}}
