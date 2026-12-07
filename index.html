@@ -8,7 +8,7 @@
   <link rel="icon" href="/icons/console-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/console-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-pwa1">
+  <link rel="stylesheet" href="css/style.css?v=20261207-home2">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -16,6 +16,11 @@
   <header class="header" id="main-header">
     <button class="header-back" id="header-back" onclick="APP.goBack()">←</button>
     <div class="header-icon" id="header-icon">🏠</div>
+    <div class="sales-brand">
+      <img src="/icons/console-192.png" width="40" height="40" alt="">
+      <div><strong>Suzuki Sales Console</strong><small>Suzuki Semarang</small></div>
+      <span class="sales-region" aria-label="Wilayah plat H dan K">H / K</span>
+    </div>
     <div class="header-text">
       <div class="header-title" id="header-title">Suzuki Sales Console</div>
       <div class="header-subtitle" id="header-subtitle">Internal Dealer Application — SIT Semarang</div>
@@ -32,7 +37,7 @@
   <footer class="footer" id="main-footer">
     <span id="footer-info">Desember 2026</span>
     <span id="footer-stock-info">Stock: belum diunggah</span>
-    <span style="width:100%;text-align:center;margin-top:2px;">Engineered by Heru Prasetyo, SIT Semarang</span>
+    <span class="developer-mark"><span>Developed by</span><span class="developer-logo"><img src="/icons/pilar-prima-tech.png" alt="Pilar Prima Tech"></span></span>
   </footer>
 
   <!-- ========== MODAL ========== -->
@@ -47,43 +52,53 @@
 
   <!-- Dashboard -->
   <template id="tpl-dashboard">
-    <div class="menu-list">
-      <div class="menu-card" onclick="APP.navigateTo('pricelist')">
-        <div class="menu-icon blue">📋</div>
-        <div class="menu-info">
-          <div class="menu-title">Pricelist</div>
-          <div class="menu-sub">Harga • Diskon • Cashback</div>
-        </div>
-        <span style="color:#94A3B8;">→</span>
+    <section class="sales-hero" aria-labelledby="sales-hero-title">
+      <div class="sales-hero-copy">
+        <div class="sales-kicker"><span></span>Info Penjualan</div>
+        <h1 id="sales-hero-title">Harga &amp; Kredit<br>Suzuki</h1>
+        <p>Cek stok dan bandingkan cicilan.</p>
+        <div class="sales-period">OTR 5–31 Des 2026</div>
       </div>
-      <div class="menu-card" onclick="APP.navigateTo('kredit',{tab:'paket'})">
-        <div class="menu-icon green">💳</div>
-        <div class="menu-info">
-          <div class="menu-title">Kredit</div>
-          <div class="menu-sub">Paket leasing & hitung DP</div>
-        </div>
-        <span style="color:#94A3B8;">→</span>
+      <svg class="sales-gauge" viewBox="0 0 174 188" aria-hidden="true" focusable="false">
+        <defs><pattern id="gauge-grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#74B8FF" opacity=".45"/></pattern></defs>
+        <rect width="174" height="188" fill="url(#gauge-grid)"/>
+        <g fill="none" stroke-linecap="round">
+          <path d="M26 133a65 65 0 1 1 120 0" stroke="#78B8F2" opacity=".48"/>
+          <path d="M31 132a60 60 0 1 1 110 0" stroke="#A1D2FF" opacity=".58"/>
+          <path d="M38 128a52 52 0 1 1 96 0" stroke="#81B9EF" opacity=".35"/>
+          <path d="M19 110a69 69 0 0 1 113-62" stroke="#7CC6FF" stroke-width="2.5"/>
+          <path d="M137 52a68 68 0 0 1 17 60" stroke="#FB858D" stroke-width="2.5"/>
+          <circle cx="86" cy="106" r="58" stroke="#C9EAFF" stroke-width="3" stroke-dasharray=".5 10" stroke-dashoffset="5" opacity=".82"/>
+          <path d="M86 106l25-28" stroke="#E3F3FF" stroke-width="2.5"/>
+          <path d="M62 141h48M72 149h28" stroke="#7EBBF4" opacity=".62"/>
+        </g><circle cx="86" cy="106" r="4.7" fill="#FFA2A7"/>
+      </svg>
+    </section>
+    <section class="sales-shortcuts" aria-labelledby="sales-shortcut-title">
+      <h2 id="sales-shortcut-title">Akses cepat</h2>
+      <div class="sales-grid">
+        <button type="button" class="sales-tile sales-blue" onclick="APP.navigateTo('pricelist')">
+          <span class="sales-tile-top"><span class="sales-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg></span><span class="sales-arrow" aria-hidden="true">→</span></span>
+          <strong>Daftar Harga</strong><small>OTR, diskon dan harga nett</small>
+        </button>
+        <button type="button" class="sales-tile sales-green" onclick="APP.navigateTo('kredit',{tab:'paket'})">
+          <span class="sales-tile-top"><span class="sales-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></span><span class="sales-arrow" aria-hidden="true">→</span></span>
+          <strong>Simulasi Kredit</strong><small>Bandingkan DP dan cicilan</small>
+        </button>
+        <button type="button" class="sales-tile sales-orange" onclick="APP.navigateTo('stock')">
+          <span class="sales-tile-top"><span class="sales-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5v9l-9 5-9-5V8l9-5zM3 8l9 5 9-5M12 13v9"/></svg></span><span class="sales-arrow" aria-hidden="true">→</span></span>
+          <strong>Stok Unit</strong><small id="dashboard-stock-sub">Unggah dan cek stok</small>
+        </button>
+        <button type="button" class="sales-tile sales-gray" onclick="APP.navigateTo('setting')">
+          <span class="sales-tile-top"><span class="sales-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l.5 2.2 1.6.9 2.1-.7 2 3.4-1.6 1.5v1.9l1.6 1.5-2 3.4-2.1-.7-1.6.9L14 21h-4l-.5-2.2-1.6-.9-2.1.7-2-3.4 1.6-1.5v-1.9L3.8 9.3l2-3.4 2.1.7 1.6-.9L10 3z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="sales-arrow" aria-hidden="true">→</span></span>
+          <strong>Pengaturan</strong><small>Versi dan preferensi</small>
+        </button>
       </div>
-      <div class="menu-card" onclick="APP.navigateTo('stock')">
-        <div class="menu-icon orange">📦</div>
-        <div class="menu-info">
-          <div class="menu-title">Stock</div>
-          <div class="menu-sub" id="dashboard-stock-sub">Upload Excel • Cek Unit</div>
-        </div>
-        <span style="color:#94A3B8;">→</span>
-      </div>
-      <div class="menu-card" onclick="APP.navigateTo('setting')">
-        <div class="menu-icon gray">⚙️</div>
-        <div class="menu-info">
-          <div class="menu-title">Setting</div>
-          <div class="menu-sub">Tentang • Versi • Cache</div>
-        </div>
-        <span style="color:#94A3B8;">→</span>
-      </div>
-    </div>
+    </section>
     <section id="pwa-install" class="install-panel" aria-label="Pasang Sales Console">
-      <div class="install-copy"><strong>Pasang Sales Console</strong><p>Buka langsung dari layar utama.</p></div>
-      <button id="pwa-install-button" class="btn-outline btn-sm" type="button" aria-controls="pwa-install-help">Pasang aplikasi</button>
+      <span class="sales-install-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 18.5h3"/></svg></span>
+      <div class="install-copy"><strong>Buka seperti aplikasi</strong><p>Tambahkan ke layar utama</p></div>
+      <button id="pwa-install-button" class="btn-outline btn-sm" type="button" aria-controls="pwa-install-help" aria-label="Pasang aplikasi">Pasang</button>
       <p id="pwa-install-help" hidden>Di Chrome Android, buka menu ⋮, lalu pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>.</p>
     </section>
     <div id="dashboard-stats"></div>

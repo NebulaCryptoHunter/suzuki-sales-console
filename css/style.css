@@ -711,3 +711,60 @@ body:has(.container[data-page="kredit"]) .footer {position:static; box-shadow:no
 #pwa-install-help{grid-column:1/-1;border-top:1px solid #d5e5f6;padding-top:.45rem}
 @media (display-mode:standalone){.install-panel{display:none}}
 @media (max-width:350px){.install-panel{grid-template-columns:minmax(0,1fr)}.install-panel button{justify-self:start}}
+
+/* Approved Sales Console home design. Scoped away from the quote and stock pages. */
+.sales-brand{display:none}
+body:has(.container[data-page="dashboard"]) .header{background:#fff;color:#122642;border-bottom:1px solid #DEE8F4;box-shadow:none;height:68px;padding:0 max(1rem,calc((100% - 856px)/2));}
+body:has(.container[data-page="dashboard"]) :is(.header-icon,.header-text,.header-back){display:none}
+body:has(.container[data-page="dashboard"]) .sales-brand{display:flex}
+.sales-brand{width:100%;align-items:center;gap:.65rem;min-width:0}
+.sales-brand img{border-radius:.67rem;object-fit:cover;width:37px;height:37px;flex:none}
+.sales-brand strong{display:block;font-size:clamp(.91rem,4vw,1.11rem);line-height:1.18;letter-spacing:-.025em}
+.sales-brand small{display:block;color:#536985;font-size:.74rem;margin-top:.2rem}
+.sales-region{margin-left:auto;padding:.32rem .65rem;border-radius:.45rem;background:#EAF3FF;color:#174B83;font-size:.7rem;font-weight:750;white-space:nowrap}
+.container[data-page="dashboard"]{max-width:890px;padding:1rem 1rem 1.5rem}
+.sales-hero{position:relative;overflow:hidden;isolation:isolate;margin:.03rem 0 1.1rem;border-radius:19px;background:linear-gradient(115deg,#081936 9%,#0E4F9C 100%);color:white;padding:1.05rem 1.15rem 1.2rem;min-height:194px}
+.sales-hero-copy{position:relative;z-index:1}
+.sales-kicker{display:inline-flex;align-items:center;gap:.45rem;padding:.36rem .56rem;background:#17375E;border:1px solid #365B8B;border-radius:.5rem;color:#E1EDFF;text-transform:uppercase;font-size:.59rem;letter-spacing:.105em;font-weight:800}
+.sales-kicker span{width:.35rem;height:.35rem;background:#FC8A8F;border-radius:50%;flex:none}
+.sales-hero h1{font-size:clamp(1.48rem,6.3vw,2.6rem);font-weight:800;letter-spacing:-.045em;line-height:1.12;margin:.6rem 0 .45rem}
+.sales-hero p{color:#E2EEFF;font-size:clamp(.67rem,2.8vw,.88rem);line-height:1.4}
+.sales-period{margin-top:.59rem;color:#D6E8FF;font-size:.65rem;line-height:1.3;letter-spacing:.086em;text-transform:uppercase;font-weight:760}
+.sales-gauge{position:absolute;z-index:0;top:50%;right:.2rem;transform:translateY(-50%);width:clamp(88px,34%,175px);height:auto;pointer-events:none}
+.sales-shortcuts h2{font-size:1.2rem;line-height:1.25;letter-spacing:-.03em;color:#152B48;margin:0 0 .58rem}
+.sales-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.58rem}
+.sales-tile{text-align:left;cursor:pointer;appearance:none;min-width:0;color:#122942;background:#fff;border:1px solid #DDE6F1;border-radius:15px;padding:.67rem .72rem .7rem;box-shadow:0 4px 11px #1238640a;display:flex;flex-direction:column;gap:.18rem;min-height:102px;font:inherit}
+.sales-tile-top{display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:.3rem}
+.sales-tile-icon,.sales-install-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:.57rem;background:var(--tile-bg,#E9F2FF);color:var(--tile-fg,#175BB0);flex:none}
+.sales-tile-icon svg,.sales-install-icon svg{width:21px;height:21px}
+.sales-blue{--tile-bg:#E9F2FF;--tile-fg:#175BB0}
+.sales-green{--tile-bg:#E6F4F1;--tile-fg:#08775C}
+.sales-orange{--tile-bg:#FFF1E5;--tile-fg:#97521A}
+.sales-gray{--tile-bg:#EDF0F7;--tile-fg:#49628B}
+.sales-arrow{font-size:1.05rem;color:#4D6989;line-height:1;padding-right:.12rem}
+.sales-tile strong{font-size:clamp(.89rem,3.65vw,1.06rem);line-height:1.3;font-weight:750;letter-spacing:-.015em}
+.sales-tile small{font-size:clamp(.66rem,2.65vw,.8rem);line-height:1.35;color:#49627E}
+.sales-tile:hover{border-color:#83ABDB;background:#FAFCFF}
+.sales-tile:focus-visible,#pwa-install-button:focus-visible{outline:3px solid #2A72B9;outline-offset:2px}
+.container[data-page="dashboard"] .install-panel{grid-template-columns:auto minmax(0,1fr) auto;gap:.4rem .59rem;margin:1rem 0 .35rem;border:1px solid #DDE6F1;background:#fff;border-radius:15px;box-shadow:0 4px 11px #1238640a;padding:.68rem .65rem}
+.container[data-page="dashboard"] .install-copy strong{display:block;font-size:clamp(.73rem,3.2vw,.91rem);line-height:1.34;color:#16395E}
+.container[data-page="dashboard"] .install-copy p{font-size:clamp(.65rem,2.7vw,.77rem);line-height:1.4;color:#496581;margin-top:.1rem}
+.container[data-page="dashboard"] #pwa-install-button{background:#124485;color:#fff;border-color:#124485;min-height:44px;padding:.45rem .62rem;justify-self:end}
+body:has(.container[data-page="dashboard"]) .footer{position:static;box-shadow:none;border-color:#DDE6F1;min-height:0;gap:.24rem}
+@media(max-width:365px){
+ .container[data-page="dashboard"]{padding-inline:.69rem}
+ .sales-hero{padding-inline:.85rem;min-height:170px}
+ .sales-hero p{max-width:68%}
+ .sales-gauge{width:31%;right:.05rem;opacity:.86}
+}
+@media(min-width:640px){
+ .sales-hero{padding:1.25rem 1.5rem;min-height:215px}
+ .sales-gauge{right:1.1rem}
+ .sales-tile{padding:.85rem 1rem}
+ .sales-tile-icon{width:39px;height:39px}
+ .sales-tile small{font-size:.82rem}
+}
+.developer-mark{display:flex;align-items:center;justify-content:center;gap:.42rem;flex:1 0 100%;color:#4D6580;letter-spacing:.022em;font-size:.66rem}
+.developer-logo{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:.11rem .28rem;border-radius:.35rem;background:#0E2035}
+.developer-logo img{display:block;max-width:65px;width:auto;height:27px;object-fit:contain}
+@media(max-width:500px){.footer .developer-logo img{height:22px}}
