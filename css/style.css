@@ -764,12 +764,12 @@ body:has(.container[data-page="dashboard"]) .footer{position:static;box-shadow:n
  .sales-tile-icon{width:39px;height:39px}
  .sales-tile small{font-size:.82rem}
 }
-/* The original transparent credit logo is shown in full. */
+/* Display the approved original JPEG artwork without cropping. */
 .developer-mark{display:flex;align-items:center;justify-content:center;gap:.45rem;flex:1 0 100%;color:#4D6580;font-size:.73rem;line-height:1.2;white-space:nowrap}
-.developer-original{display:block;width:77px;height:auto;flex:none;object-fit:contain;filter:drop-shadow(0 .65px .38px #263d55) drop-shadow(0 -.28px .24px #50677e)}
+.developer-original{display:block;width:120px;height:auto;flex:none;object-fit:contain}
 .developer-separator{color:#667D95}
 .developer-person{color:#153653;font-weight:700}
-@media(max-height:700px) and (max-width:540px){.developer-original{width:63px}}
+@media(max-height:700px) and (max-width:540px){.developer-original{width:100px}}
 
 /* Labeled navigation controls for all menu screens. */
 .header-back,.header-home{align-items:center;justify-content:center;gap:.34rem;min-height:42px;flex:none;padding:.3rem .52rem;border-radius:.52rem}
