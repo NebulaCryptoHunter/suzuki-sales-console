@@ -8,7 +8,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-fit1">
+  <link rel="stylesheet" href="css/style.css?v=20261207-ringkas1">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -96,13 +96,21 @@
         </button>
       </div>
     </section>
+    <section class="dashboard-models" aria-labelledby="dashboard-models-title">
+      <h2 id="dashboard-models-title">Pintasan model</h2>
+      <div class="model-chips">
+        <button type="button" onclick="APP.openModelPrice('XL-7 Hybrid')">XL7 Hybrid</button>
+        <button type="button" onclick="APP.openModelPrice('Fronx')">Fronx</button>
+        <button type="button" onclick="APP.openModelPrice('New Carry PU')">New Carry</button>
+      </div>
+    </section>
+    <section id="dashboard-stats" class="dashboard-stock-metrics" aria-label="Ringkasan stok" hidden></section>
     <section id="pwa-install" class="install-panel" aria-label="Install">
       <button id="pwa-install-button" class="btn-outline btn-sm" type="button" aria-controls="pwa-install-help" style="grid-column:1/-1;justify-self:stretch">Install</button>
       <p id="pwa-install-help" hidden>Di Chrome Android, buka menu ⋮, lalu pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>.</p>
     </section>
     <details class="dashboard-extra">
-      <summary>Ringkasan stok dan simulasi</summary>
-      <div id="dashboard-stats"></div>
+      <summary>Favorit dan simulasi terakhir</summary>
       <div id="dashboard-sim-terakhir"></div>
       <div id="dashboard-fav"></div>
     </details>
@@ -277,6 +285,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-audit1"></script>
+  <script src="js/app.js?v=20261207-ringkas1"></script>
 </body>
 </html>

@@ -385,21 +385,18 @@ const APP = {
   initDashboard() {
     const all = this.state.stockUnits;
     const el = $('dashboard-stock-sub'); if (el) el.textContent = all.length ? `${all.length} Unit Ready` : 'Upload Excel • Cek Unit';
-    if (all.length) {
-      const n25 = all.filter(u=>u.nikGroup==='25').length, n26 = all.filter(u=>u.nikGroup==='26').length;
-      const mc = {}; all.forEach(u=>mc[u.model]=(mc[u.model]||0)+1);
-      const top = Object.entries(mc).sort((a,b)=>b[1]-a[1])[0] || ['-',0];
-      const stats = $('dashboard-stats');
-      if (stats) stats.innerHTML = `<div class="stat-grid" style="text-align:center;">
-        <div class="stat-card"><div>📦</div><div class="stat-number">${all.length}</div><div style="font-size:0.65rem;color:#64748B;">Total Stok</div></div>
-        <div class="stat-card"><div>🔵</div><div class="stat-number">${n25}</div><div style="font-size:0.65rem;color:#64748B;">NIK 25</div></div>
-        <div class="stat-card"><div>🟣</div><div class="stat-number">${n26}</div><div style="font-size:0.65rem;color:#64748B;">NIK 26</div></div>
-        <div class="stat-card"><div>⭐</div><div class="stat-number">${this.state.favorites.length}</div><div style="font-size:0.65rem;color:#64748B;">Favorit</div></div>
-      </div>
-      <div class="card" style="margin-top:0.5rem;padding:0.6rem;">
-        <small>🏆 Model Terbanyak: <strong>${top[0]}</strong> (${top[1]} unit)</small><br>
-        <small>📅 Upload: ${this.state.stockDate||'-'} • ⏱️ Waktu Import: ${this.state.importTime||0}s</small>
-      </div>`;
+    const stats = $('dashboard-stats');
+    if (stats) {
+      stats.hidden = !all.length;
+      if (all.length) {
+        const n25 = all.filter(u => u.nikGroup === '25').length;
+        const n26 = all.filter(u => u.nikGroup === '26').length;
+        stats.innerHTML = `<div class="dashboard-stock-numbers">
+          <div><strong>${all.length}</strong><span>Total stok</span></div>
+          <div><strong>${n25}</strong><span>NIK 25</span></div>
+          <div><strong>${n26}</strong><span>NIK 26</span></div>
+        </div>`;
+      }
     }
     if (this.state.kreditHistory.length) {
       const h = this.state.kreditHistory[0];
@@ -413,6 +410,13 @@ const APP = {
   },
 
   // ---------- PRICELIST ----------
+  openModelPrice(model) {
+    const cat = Object.keys(CATEGORIES_MAP).find(key => CATEGORIES_MAP[key].includes(model));
+    if (!cat) return;
+    this.state.last = { ...this.state.last, category: cat, model, type: '' };
+    this.navigateTo('pricelist');
+  },
+
   updateNIKDropdown(cid, model, type) {
     const dd = document.getElementById(cid);
     if (!dd) return;
