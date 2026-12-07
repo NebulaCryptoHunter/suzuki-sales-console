@@ -434,6 +434,14 @@ const APP = {
     if (/^(?:(?:NEW\s+)?XL7\s+(?:MC\s+)?(?:HYBRID\s+)?)?NEW\s+BETA\s+AT\s+MC\s*04(?:\s+HYBRID)?$/i.test(s.trim())) {
       return align('XL-7 Hybrid', 'New Beta AT');
     }
+    // The December dealer workbook puts the 04 code before the XL7 grade.
+    const xl7Dealer = s.trim().match(/^XL7\s+04\s+NEW\s+(ZETA|BETA|ALPHA)\s+(MT|AT)(\s+HYBRID)?(\s+TWO TONE)?$/);
+    if (xl7Dealer) {
+      const [, grade, transmission, hybrid, twoTone] = xl7Dealer;
+      const group = hybrid ? 'XL-7 Hybrid' : 'XL-7';
+      const type = 'New ' + grade[0] + grade.slice(1).toLowerCase() + ' ' + transmission + (twoTone ? ' (2 Tone)' : '');
+      if (rules.filter(x=>x.model===group&&this.normalizeType(x.type)===this.normalizeType(type)).length===1) return align(group,type);
+    }
     for (const p of this.db.modelPatterns) {
       if (p.regex.test(s)) {
         let type = p.extract(s).replace(/\s+/g,' ').trim();
