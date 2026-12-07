@@ -553,6 +553,8 @@ const APP = {
     segments.forEach((seg,k)=>{
       const li=element('li'), dot=element('i'), label=element('span',null,seg.label);
       label.title=seg.label;dot.style.backgroundColor=colors[k];dot.setAttribute('aria-hidden','true');
+      li.style.setProperty('--stock-hue',colors[k]);
+      li.style.setProperty('--stock-share',`${100*seg.n/total}%`);
       li.append(dot,label,element('strong',null,fmt(seg.n)));list.append(li);
     });
     info.append(list);dest.append(info);
