@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-manualdp';
+const VERSION = '20261207-tdpmanual';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -42,6 +42,13 @@ function manualCreditPlan(cards, dp, monthly, otr) {
   const canUseMonthly=p.skema==='ADDB'&&!p.angsuranAkhir&&Number.isInteger(p.jumlahAngsuran)&&p.jumlahAngsuran===p.tenor&&p.tenor>0;
   const amount=canUseMonthly&&Number.isSafeInteger(monthly)&&monthly>0 ? dp+monthly*p.jumlahAngsuran : null;
   return {state:'custom',min,ref,canUseMonthly,total:Number.isSafeInteger(amount)?amount:null};
+}
+// Reconstruct lender TDP from the customer's actual initial payment.
+function manualLeaseTdp(dp, deductions) {
+  const dealer=deductions?.dealer??0, sufi=deductions?.sufi??0;
+  if (![dp,dealer,sufi].every(v=>Number.isSafeInteger(v)&&v>=0)) return null;
+  const tdp=dp+dealer+sufi;
+  return Number.isSafeInteger(tdp)?tdp:null;
 }
 const PAGE_HEADERS = {
   dashboard: { icon:'🏠', title:'Suzuki Sales Console', subtitle:'Internal Dealer Application - SIT Semarang' },
@@ -705,7 +712,7 @@ const APP = {
       : 'Tabel tidak menjelaskan apakah angsuran pertama termasuk TDP.';
 
     return {
-      c, html: `<section class="leasing-card quote-card">
+      c, deductions:{dealer:d||0,sufi:sub}, html: `<section class="leasing-card quote-card">
       <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
       <h3 class="quote-title">${p.program}</h3>
       <p class="quote-source">${source} <span aria-hidden="true">·</span> ${scheme}</p>
@@ -835,9 +842,21 @@ const APP = {
     if (plan.state==='no-data'||plan.state==='empty') {r.innerHTML=cards.map(x=>x.html).join('');return;}
     if (plan.state==='invalid') {r.innerHTML=summary('Masukkan DP Bayar di bawah harga OTR.','manual-dp-warning');return;}
     if (plan.state==='low') {r.innerHTML=summary('DP Bayar kurang '+this.fRupiah(plan.min-dp)+' dari minimum tabel leasing.','manual-dp-warning');return;}
-    if (plan.state==='exact') {r.innerHTML=summary('Nominal DP Bayar cocok dengan paket di tabel.')+plan.cards.map(x=>x.html).join('');return;}
+    const tdpLines=card=>{
+      const {dealer,sufi}=card.deductions;
+      const tdp=manualLeaseTdp(dp,card.deductions);
+      return this.creditLine('DP Bayar yang dimasukkan',this.fRupiah(dp))
+        +(dealer ? this.creditLine('Diskon + cashback','+'+this.fRupiah(dealer)) : '')
+        +(sufi ? this.creditLine('Potongan DP SUFI','+'+this.fRupiah(sufi)) : '')
+        +this.creditLine('TDP leasing (hasil hitung)',this.fRupiah(tdp))
+        +'<p class="data-note">TDP leasing bukan tambahan yang dibayar konsumen.</p>';
+    };
+    if (plan.state==='exact') {
+      r.innerHTML=plan.cards.map(x=>summary(tdpLines(x)+'<p class="data-note">Nominal DP Bayar cocok dengan paket di tabel.</p>')+x.html).join('');
+      return;
+    }
     verify.classList.toggle('hidden',!plan.canUseMonthly);
-    r.innerHTML=summary(this.creditLine('DP Bayar yang dimasukkan',this.fRupiah(dp))
+    r.innerHTML=summary(tdpLines(plan.ref)
       +(plan.total!=null ? this.creditLine('Total pembayaran',this.fRupiah(plan.total))
         +'<p class="data-note">Dihitung dari cicilan yang Anda masukkan × '+plan.ref.p.jumlahAngsuran+' kali, di luar DP Bayar. Bukan penawaran otomatis.</p>'
         :'<p class="data-note">Nominal ini tidak ada di tabel. Cicilan baru tidak ditebak dari selisih DP; konfirmasi ke leasing.</p>'))
