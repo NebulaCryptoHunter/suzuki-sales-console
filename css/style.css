@@ -1090,3 +1090,9 @@ body:has(.container:is([data-page="pricelist"],[data-page="kredit"],[data-page="
 }
 
 @media(min-width:541px){.sales-vehicle{max-width:318px}.sales-vehicle figcaption{position:absolute;inset:auto 0 .24rem;margin:0}}
+
+/* Suzuki Indonesia's horizontal mark; keep the two-tone artwork on white. */
+.sales-brand-copy{min-width:0}
+.sales-suzuki-mark{flex:0 0 auto;margin-left:auto;width:clamp(84px,14vw,112px);padding:.32rem .42rem;background:#fff;border:1px solid #cbd9eb;border-radius:.43rem;display:grid;place-items:center}
+.sales-brand .sales-suzuki-mark img{display:block;width:100%;height:auto;max-width:100%;border-radius:0;object-fit:contain}
+@media(max-width:355px){.sales-brand{gap:.42rem}.sales-suzuki-mark{width:77px;padding:.26rem .32rem}.sales-brand-copy small{font-size:.68rem}}
