@@ -701,3 +701,13 @@ body:has(.container[data-page="kredit"]) .footer {position:static; box-shadow:no
 .availability-panel h3{font-size:.9rem;color:#163e65;margin-bottom:.35rem}
 @media(max-width:620px){.quote-grid{grid-template-columns:minmax(0,1fr);gap:.64rem}}
 @media(max-width:500px){.container[data-page="pricelist"], .container[data-page="kredit"]{padding:.68rem .68rem 1rem}.header{gap:.46rem;padding-inline:.7rem}.header-icon{width:36px;height:36px;flex-shrink:0}.header-title{font-size:1.09rem}}
+
+/* Install panel: only in the browser, not in the installed window. */
+.install-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem .75rem;margin:.55rem 0 .75rem;padding:.8rem .9rem;background:#eef5fd;border:1px solid #d5e5f6;border-radius:12px;color:#173e65}
+.install-panel[hidden],.install-panel [hidden]{display:none}
+.install-copy strong{font-size:.88rem}
+.install-copy p,#pwa-install-help{font-size:.77rem;line-height:1.5}
+.install-panel button{min-height:42px;white-space:normal}
+#pwa-install-help{grid-column:1/-1;border-top:1px solid #d5e5f6;padding-top:.45rem}
+@media (display-mode:standalone){.install-panel{display:none}}
+@media (max-width:350px){.install-panel{grid-template-columns:minmax(0,1fr)}.install-panel button{justify-self:start}}

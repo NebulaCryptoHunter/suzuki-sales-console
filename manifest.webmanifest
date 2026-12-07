@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Suzuki Sales Console",
+  "short_name": "Suzuki Sales",
+  "description": "Cek harga, bandingkan paket kredit, dan lihat stok Suzuki Semarang.",
+  "lang": "id-ID",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#06325c",
+  "background_color": "#f4f6fa",
+  "prefer_related_applications": false,
+  "icons": [
+    {"src": "/icons/console-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/console-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/console-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
