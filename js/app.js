@@ -429,6 +429,11 @@ const APP = {
     let s = (raw + ' ' + typeHint).toUpperCase().replace(/[.,\/\\_\-()\[\]{}]/g,' ').replace(/\s+/g,' ').trim();
     s = s.replace(/\b20(2[3-9]|3[0-9])\b/g,'').replace(/\bNIK\s*2[56]\b/gi,'').replace(/\bMY\s*2[56]\b/gi,'');
     s = s.replace(/\bXL\s*7\b/g,'XL7').replace(/\s+/g,' ').replace(/\b2TONE\b/g,'TWO TONE').replace(/\b2 TONE\b/g,'TWO TONE').replace(/\b5 DOORS\b/g,'5 DOOR').replace(/\b3 DOORS\b/g,'3 DOOR');
+    // Dealer export alias: "NEW BETA AT MC 04" is XL7 Hybrid, even without the model name.
+    // Match only the confirmed code and keep legacy XL7/Zeta and other models separate.
+    if (/^(?:(?:NEW\s+)?XL7\s+(?:MC\s+)?(?:HYBRID\s+)?)?NEW\s+BETA\s+AT\s+MC\s*04(?:\s+HYBRID)?$/i.test(s.trim())) {
+      return align('XL-7 Hybrid', 'New Beta AT');
+    }
     for (const p of this.db.modelPatterns) {
       if (p.regex.test(s)) {
         let type = p.extract(s).replace(/\s+/g,' ').trim();
