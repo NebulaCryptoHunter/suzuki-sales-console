@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-ringkasfinal';
+const VERSION = '20261207-kreditseragam';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -720,38 +720,46 @@ const APP = {
     return p?.leasing === 'SUFI' && this.promoActive()
       ? this.data.sufiSubsidi[p.model + '|' + p.type] || 0 : 0;
   },
+  creditMoneyLines(pd,nik,deductions,tdp) {
+    const active=this.promoActive(),promo=active?pd[nik]:null;
+    const disc=promo?.discount??(active&&!pd[nik]?null:0);
+    const cash=promo?.cashback??(active&&!pd[nik]?null:0);
+    const {dealer,sufi}=deductions;
+    return this.creditLine('OTR',this.fRupiah(pd.otr))
+      +this.creditLine('Diskon',this.fRupiah(disc))
+      +this.creditLine('Cashback wilayah',this.fRupiah(cash))
+      +(sufi?this.creditLine('Potongan DP SUFI',this.fRupiah(sufi)):'')
+      +this.creditLine('Total diskon',this.fRupiah(disc==null||cash==null?null:dealer+sufi))
+      +this.creditLine('TDP leasing',this.fRupiah(tdp));
+  },
   creditCard(p, pd, nik) {
     const conditions = this.promoActive();
     const source = p.periode === 'Brosur tanpa tanggal' ? 'Referensi brosur SUFI' : 'Referensi ' + p.periode;
     const d = conditions ? pd[nik]?.total_discount : 0;
     const sub = this.sufiAmount(p);
-    const c = calcCredit(p,d || 0,sub);
+    const deductions={dealer:d||0,sufi:sub};
+    const c = calcCredit(p,deductions.dealer,deductions.sufi);
     const scheme = p.skema === 'FIFTY' ? 'ADDB' : p.skema === 'BELUM DIKONFIRMASI' ? 'Skema belum dikonfirmasi' : p.skema;
     const first = p.skema === 'ADDM' ? 'Angsuran pertama sudah termasuk dalam TDP.'
       : (p.skema === 'ADDB' || p.skema === 'FIFTY') ? 'Angsuran pertama dibayar terpisah dari TDP.'
       : 'Tabel tidak menjelaskan apakah angsuran pertama termasuk TDP.';
 
     return {
-      c, deductions:{dealer:d||0,sufi:sub}, html: `<section class="leasing-card quote-card" data-lender="${p.leasing}">
+      c, deductions, html: `<section class="leasing-card quote-card" data-lender="${p.leasing}">
       <div class="quote-intro"><span class="quote-kicker">${p.leasing}</span><span class="quote-chip">${p.tenor} bulan</span></div>
       <h3 class="quote-title">${p.program}</h3>
       <p class="quote-source">${source} <span aria-hidden="true">·</span> ${scheme}</p>
+      <div class="credit-card-money-lines">${this.creditMoneyLines(pd,nik,deductions,p.tdp)}</div>
       <div class="credit-metrics">
         <div class="credit-metric credit-metric--dp"><span>DP Bayar${d || sub ? ' (estimasi)' : ''}</span><strong>${this.fRupiah(c?.dp)}</strong></div>
         <div class="credit-metric credit-metric--installment"><span>${p.angsuranAkhir ? 'Angsuran 1–11' : 'Cicilan / bulan'}</span><strong>${this.fRupiah(p.angsuran)}</strong></div>
       </div>`
-      + (sub ? `<p class="sufi-note">Potongan DP SUFI otomatis: −${this.fRupiah(sub)} <span>• SKPK dan faktur Desember 2026</span></p>` : '')
-      + `<div class="payment-total">${this.creditLine('Total pembayaran',this.fRupiah(c?.total))}</div>
-      <details class="payment-details"><summary>Rincian perhitungan</summary>`
-      + this.creditLine('OTR Desember',this.fRupiah(pd.otr))
-      + this.creditLine('TDP acuan (tabel leasing)',this.fRupiah(p.tdp))
-      + '<p class="data-note">' + first + '</p>'
-      + (d ? this.creditLine('Diskon',this.fRupiah(pd[nik]?.discount))
-        +this.creditLine('Cashback wilayah',this.fRupiah(pd[nik]?.cashback))
-        +this.creditLine('Total diskon','−'+this.fRupiah(d)) : '')
-      + (sub ? this.creditLine('Potongan DP SUFI','−' + this.fRupiah(sub)) : '')
-      + (conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')
       + (p.angsuranAkhir ? this.creditLine('Angsuran terakhir (ke-12)',this.fRupiah(p.angsuranAkhir)) : '')
+      + `<div class="payment-total">${this.creditLine('Total investasi',this.fRupiah(c?.total))}</div>
+      <details class="payment-details"><summary>Rincian perhitungan</summary>`
+      + '<p class="data-note">' + first + '</p>'
+      + (sub ? '<p class="data-note">Potongan DP SUFI otomatis sesuai syarat SKPK dan faktur Desember 2026.</p>' : '')
+      + (conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')
       + (p.skema==='FIFTY' ? this.creditLine('Jadwal di luar TDP','11 cicilan reguler + 1 cicilan terakhir')
         : creditPaymentSchedule(p) ? this.creditLine('Jumlah angsuran di luar TDP',String(p.jumlahAngsuran))
         : this.creditLine('Jumlah tercantum di tabel',`× ${p.jumlahAngsuran} (belum dikonfirmasi)`))
@@ -841,21 +849,10 @@ const APP = {
       const total=exact?card.c.total:plan.total;
       const count=exact?(sch?.regular??p.jumlahAngsuran):(plan.regularCount??plan.printedCount??p.jumlahAngsuran);
       const noKnownSchedule=p.leasing==='BCA'&&!sch;
-      const promo=this.promoActive()?pd[nik]:null;
-      const disc=promo?.discount??(this.promoActive()&&!pd[nik]?null:0);
-      const cash=promo?.cashback??(this.promoActive()&&!pd[nik]?null:0);
-      const totalDiscount=disc==null||cash==null?null:dealer+sufi;
       const safeEstimate=exact?'Sesuai tabel':'Estimasi';
       let display='<div class="manual-sheet-head"><div><span>Tipe</span><h3>'+p.model+' '+p.type+'</h3></div>'
-        +'<span class="manual-meta">'+leasing+' · '+t+' bulan</span></div>';
-      display+='<div class="manual-money-lines">'
-        +this.creditLine('OTR',this.fRupiah(pd.otr))
-        +this.creditLine('Diskon',this.fRupiah(disc))
-        +this.creditLine('Cashback wilayah',this.fRupiah(cash))
-        +(sufi?this.creditLine('Potongan DP SUFI',this.fRupiah(sufi)):'')
-        +this.creditLine('Total diskon',this.fRupiah(totalDiscount))
-        +this.creditLine('TDP leasing',this.fRupiah(tdp))
-        +'</div>';
+        +'<span class="manual-meta">'+leasing+' · '+t+' bulan</span></div>'
+        +'<div class="manual-money-lines">'+this.creditMoneyLines(pd,nik,card.deductions,tdp)+'</div>';
       display+='<div class="manual-key-metrics" role="status"><div data-tone="dp"><span>DP Bayar</span><strong>'+this.fRupiah(dp)+'</strong></div>'
         +'<div data-tone="installment"><span>'+(last?'Angsuran 1–'+count:exact?'Angsuran':'Estimasi angsuran')+'</span><strong>'+this.fRupiah(monthly)+'</strong>'
         +(monthly!=null?'<small>per bulan</small>':'')+'</div></div>';

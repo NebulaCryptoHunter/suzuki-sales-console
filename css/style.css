@@ -914,3 +914,20 @@ body:has(.container[data-page="dashboard"] #dashboard-stats:not([hidden])) #foot
 .manual-extra{border-top:1px solid #e7edf3;margin-top:.29rem}
 .manual-extra summary{padding:.34rem 0 .12rem}
 @media(max-width:355px){.manual-sheet-head{flex-wrap:wrap}}
+
+.credit-card-money-lines{padding:.17rem 0;border-top:1px solid #e7edf3;margin-bottom:.42rem}
+.quote-card .credit-card-money-lines .detail-row{font-size:.79rem;padding:.19rem 0}
+.quote-card .payment-total .detail-row{padding:.3rem 0 .22rem}
+
+/* Reuse the rounded, easy-to-scan DP and installment chips in both credit tabs. */
+.credit-metric.credit-metric--dp,.credit-metric.credit-metric--installment,.manual-key-metrics>[data-tone]{
+ border-radius:999px;min-width:0;text-align:center;padding:.53rem .58rem;justify-items:center;
+ box-shadow:inset 0 1px 0 #ffffffb8;
+}
+.credit-metric.credit-metric--dp,.manual-key-metrics>[data-tone="dp"]{background:#dbeaff;border-color:#b4cff8;color:#103c77}
+.credit-metric.credit-metric--installment,.manual-key-metrics>[data-tone="installment"]{background:#d9f4e9;border-color:#a9dac8;color:#104b37}
+.credit-metric strong,.manual-key-metrics div strong{font-size:clamp(.79rem,3.6vw,1.08rem);line-height:1.2}
+.credit-metric span,.manual-key-metrics span{font-size:.67rem}
+@media(max-width:360px){
+ .credit-metric.credit-metric--dp,.credit-metric.credit-metric--installment,.manual-key-metrics>[data-tone]{padding:.45rem .35rem}
+}
