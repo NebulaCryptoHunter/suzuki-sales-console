@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-estimasidp';
+const VERSION = '20261207-aturanleasing';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -14,18 +14,29 @@ const CATEGORIES_MAP = {
   Passenger: ['Fronx','Fronx Hybrid','XL-7','XL-7 Hybrid','All New Ertiga','All New Ertiga Hybrid','S-Presso','Jimny 3 Door','Jimny 5 Door','Grand Vitara MC','e Vitara'],
   'LTD / Karoseri': ['New Carry PU LTD','All New Ertiga LTD','XL-7 MC LTD','S-Presso Luxury','New Carry Karoseri (DSP)','New Carry Karoseri (Antika Raya)']
 };
-function calcCredit(p, promo, subsidy) {
-  if (!p || !Number.isSafeInteger(p.tdp) || !Number.isSafeInteger(p.angsuran)
-      || p.tdp <= 0 || p.angsuran <= 0) return null;
-  const dp = p.tdp - promo - subsidy;
-  if (!Number.isSafeInteger(dp) || dp < 0) return null;
-  const n = p.jumlahAngsuran;
-  const known = p.skema !== 'BELUM DIKONFIRMASI' && Number.isInteger(n)
-    && n > 0 && n <= p.tenor;
-  return { dp, total: !known ? null : p.angsuranAkhir
-    ? dp + (n-1)*p.angsuran + p.angsuranAkhir
-    : dp + n*p.angsuran };
+// Program-specific payment schedules. An ambiguous table count is never assumed to be outside TDP.
+function creditPaymentSchedule(p) {
+  if (!Number.isSafeInteger(p?.tenor) || !Number.isSafeInteger(p?.jumlahAngsuran)) return null;
+  const n=p.jumlahAngsuran;
+  if (p.skema==='ADDB' && n>0 && n===p.tenor && !p.angsuranAkhir) return {regular:n,final:0};
+  if (p.skema==='FIFTY' && p.leasing==='ADIRA' && n===12 && p.tenor===12
+      && Number.isSafeInteger(p.angsuranAkhir) && p.angsuranAkhir>0) return {regular:11,final:p.angsuranAkhir};
+  return null;
 }
+function calcCredit(p, promo, subsidy) {
+  if (!p || ![p.tdp,p.angsuran,promo,subsidy].every(Number.isSafeInteger)
+      || p.tdp<=0 || p.angsuran<=0 || promo<0 || subsidy<0) return null;
+  const dp=p.tdp-promo-subsidy;
+  if (!Number.isSafeInteger(dp)||dp<0) return null;
+  const sch=creditPaymentSchedule(p);
+  const total=sch ? dp+sch.regular*p.angsuran+sch.final : null;
+  return {dp,total:Number.isSafeInteger(total)?total:null};
+}
+// Explicit opt-in for legacy simulations; no default formula for another lender/program.
+const MANUAL_ESTIMATORS=Object.freeze({
+  'SUFI|DP Ringan 15%': Object.freeze({name:'Faktor tabel SUFI',compute:(remaining,base,monthly)=>remaining*(monthly/base)}),
+  'BRI|Reguler': Object.freeze({name:'Rasio proporsional tabel BRI',compute:(remaining,base,monthly)=>monthly*(remaining/base)})
+});
 // Exact packages keep their table values; a custom DP can use a clearly labeled estimate.
 function manualCreditPlan(cards, dp, monthly, otr) {
   const usable=cards.filter(x=>x.c && Number.isSafeInteger(x.c.dp) && x.c.dp>=0 && x.c.dp<otr)
@@ -39,16 +50,18 @@ function manualCreditPlan(cards, dp, monthly, otr) {
   if(same.length) return {state:'exact',min,cards:same};
   const ref=usable.filter(x=>x.c.dp<dp).reduce((best,x)=>!best||x.c.dp>best.c.dp?x:best,null);
   const p=ref.p;
-  const canUseMonthly=p.skema==='ADDB'&&!p.angsuranAkhir&&Number.isInteger(p.jumlahAngsuran)&&p.jumlahAngsuran===p.tenor&&p.tenor>0;
+  const schedule=creditPaymentSchedule(p);
+  const canUseMonthly=!!schedule&&!schedule.final;
+  const method=MANUAL_ESTIMATORS[p.leasing+'|'+p.program];
   const confirmed=canUseMonthly&&Number.isSafeInteger(monthly)&&monthly>0 ? monthly : null;
   const tdp=manualLeaseTdp(dp,ref.deductions);
   const base=otr-p.tdp, balance=tdp==null ? 0 : otr-tdp;
   // Old calculator's proportional method. OTR minus TDP is a modeling proxy, not verified financed principal.
-  const estimate=canUseMonthly&&p.otr===otr&&base>0&&balance>0&&balance<base
-    ? Math.round(p.angsuran*(balance/base)) : null;
+  const estimate=method&&canUseMonthly&&p.otr===otr&&base>0&&balance>0&&balance<base
+    ? Math.round(method.compute(balance,base,p.angsuran)) : null;
   const used=confirmed??(Number.isSafeInteger(estimate)&&estimate>0?estimate:null);
   const amount=used!=null ? dp+used*p.jumlahAngsuran : null;
-  return {state:'custom',min,ref,canUseMonthly,confirmed,monthly:used,total:Number.isSafeInteger(amount)?amount:null};
+  return {state:'custom',min,ref,canUseMonthly,confirmed,method:method?.name,monthly:used,total:Number.isSafeInteger(amount)?amount:null};
 }
 // Reconstruct lender TDP from the customer's actual initial payment.
 function manualLeaseTdp(dp, deductions) {
@@ -736,9 +749,10 @@ const APP = {
       + (d ? this.creditLine('Potongan dealer','−' + this.fRupiah(d)) : '')
       + (sub ? this.creditLine('Potongan DP SUFI','−' + this.fRupiah(sub)) : '')
       + (opt.discount && conditions && d == null ? '<p class="data-note">Diskon untuk NIK ini belum tersedia.</p>' : '')
-      + (p.angsuranAkhir ? this.creditLine('Angsuran ke-12',this.fRupiah(p.angsuranAkhir)) : '')
-      + this.creditLine('Angsuran setelah bayar pertama', p.skema === 'BELUM DIKONFIRMASI'
-        ? `× ${p.jumlahAngsuran} menurut tabel` : String(p.jumlahAngsuran))
+      + (p.angsuranAkhir ? this.creditLine('Angsuran terakhir (ke-12)',this.fRupiah(p.angsuranAkhir)) : '')
+      + (p.skema==='FIFTY' ? this.creditLine('Jadwal di luar TDP','11 cicilan reguler + 1 cicilan terakhir')
+        : creditPaymentSchedule(p) ? this.creditLine('Jumlah angsuran di luar TDP',String(p.jumlahAngsuran))
+        : this.creditLine('Jumlah tercantum di tabel',`× ${p.jumlahAngsuran} (belum dikonfirmasi)`))
       + '</details>'
       + (!c ? '<p class="data-note">Potongan melebihi bayar pertama. Minta hitungan baru dari leasing.</p>' : '')
       + '</section>'
@@ -868,9 +882,11 @@ const APP = {
         ? this.creditLine((plan.confirmed?'Cicilan yang dimasukkan':'Estimasi angsuran')+' × '+plan.ref.p.jumlahAngsuran+' bulan',this.fRupiah(plan.monthly)+'/bulan')
           +this.creditLine(plan.confirmed?'Total dari cicilan yang dimasukkan':'Total pembayaran (estimasi)',this.fRupiah(plan.total))
           +(plan.confirmed ? '<p class="data-note">Dihitung dari cicilan yang Anda masukkan; angsuran terpisah dari DP Bayar.</p>'
-            : '<p class="data-note">Simulasi proporsional dari paket tabel untuk leasing, tipe, dan tenor yang sama. Biaya bisa berbeda; bukan penawaran leasing.</p>'
+            : '<p class="data-note">'+plan.method+' • leasing, tipe, dan tenor sama. Simulasi, bukan penawaran leasing.</p>'
               +'<details class="payment-details"><summary>Lihat rumus estimasi</summary><p class="data-note">Angsuran tabel × (OTR − TDP hasil hitung) ÷ (OTR − TDP tabel). Selisih OTR dan TDP hanya dasar estimasi, bukan pokok kredit terverifikasi.</p></details>')
-        :'<p class="data-note">Estimasi belum tersedia untuk struktur angsuran ini. Konfirmasi cicilan ke leasing.</p>'))
+        :('<p class="data-note">'+(plan.canUseMonthly
+          ? 'Belum ada rumus DP bebas yang disetujui untuk paket ini. Isi cicilan yang dikonfirmasi leasing untuk menghitung total.'
+          : 'Paket ini tidak mendukung estimasi DP bebas dari tabel. Lihat rincian paket atau konfirmasi ke leasing.')+'</p>')))
       +'<h3 class="manual-ref-title">Paket tabel terdekat di bawah nominal</h3>'+plan.ref.html;
   },
 
