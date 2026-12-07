@@ -783,3 +783,37 @@ body:has(.container[data-page="dashboard"]) .footer{position:static;box-shadow:n
  .header:has(.header-home:not([hidden])) .header-subtitle{font-size:.61rem;line-height:1.22}
  .header-home,.header-back{gap:.23rem;padding:.25rem .37rem;font-size:.68rem;min-height:40px}
 }
+
+/* Keep the developer credit close to the content. Nothing is clipped or locked. */
+.container[data-page="dashboard"]{flex:0 0 auto;padding-bottom:.68rem}
+.dashboard-extra{margin-top:.32rem;color:#27486B;border:1px solid #DDE7F1;background:#fff;border-radius:.55rem;padding:.36rem .62rem;font-size:.75rem}
+.dashboard-extra summary{cursor:pointer}
+.dashboard-extra:not(:has(#dashboard-stats > *,#dashboard-sim-terakhir > *,#dashboard-fav > *)){display:none}
+body:has(.container[data-page="dashboard"]) .footer{position:static;padding:.4rem max(1rem,calc((100% - 856px)/2));min-height:0;box-shadow:none}
+body:has(.container[data-page="stock"],.container[data-page="setting"]) .footer{position:static;box-shadow:none}
+.container[data-page="stock"],.container[data-page="setting"]{padding-bottom:1.35rem}
+@media(max-width:540px){
+ body:has(.container[data-page="dashboard"]) .header{height:57px;padding:0 .75rem}
+ .sales-brand img{width:32px;height:32px}
+ .container[data-page="dashboard"]{padding:.54rem .72rem .52rem}
+ .sales-hero{min-height:152px;margin:0 0 .68rem;padding:.73rem .87rem .78rem;border-radius:15px}
+ .sales-hero h1{font-size:clamp(1.28rem,5.7vw,1.95rem);margin:.37rem 0 .31rem}
+ .sales-kicker{padding:.22rem .38rem}
+ .sales-period{margin-top:.38rem}
+ .sales-shortcuts h2{font-size:1.04rem;margin-bottom:.38rem}
+ .sales-grid{gap:.39rem}
+ .sales-tile{min-height:83px;padding:.47rem .48rem .51rem;gap:.12rem;border-radius:.66rem}
+ .sales-tile-top{margin-bottom:.12rem}
+ .sales-tile-icon{width:27px;height:27px;border-radius:.44rem}
+ .sales-tile-icon svg{width:17px;height:17px}
+ .sales-tile .sales-arrow{font-size:.89rem}
+ .container[data-page="dashboard"] .install-panel{margin:.61rem 0 0;padding:.32rem .4rem;border-radius:.58rem}
+ .container[data-page="dashboard"] #pwa-install-button{min-height:40px}
+ body:has(.container[data-page="dashboard"]) .footer{padding:.32rem .73rem max(.32rem,env(safe-area-inset-bottom));font-size:.59rem}
+ body:has(.container[data-page="dashboard"]) .developer-logo img{height:20px}
+}
+@media(max-width:540px) and (max-height:630px){
+ body:has(.container[data-page="dashboard"]) .header{height:51px}
+ .sales-hero{min-height:131px;padding-top:.58rem;padding-bottom:.59rem}
+ .sales-tile{min-height:76px}
+}

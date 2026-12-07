@@ -8,7 +8,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-nav1">
+  <link rel="stylesheet" href="css/style.css?v=20261207-fit1">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
@@ -100,9 +100,12 @@
       <button id="pwa-install-button" class="btn-outline btn-sm" type="button" aria-controls="pwa-install-help" style="grid-column:1/-1;justify-self:stretch">Install</button>
       <p id="pwa-install-help" hidden>Di Chrome Android, buka menu ⋮, lalu pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Instal aplikasi</strong>.</p>
     </section>
-    <div id="dashboard-stats"></div>
-    <div id="dashboard-sim-terakhir"></div>
-    <div id="dashboard-fav"></div>
+    <details class="dashboard-extra">
+      <summary>Ringkasan stok dan simulasi</summary>
+      <div id="dashboard-stats"></div>
+      <div id="dashboard-sim-terakhir"></div>
+      <div id="dashboard-fav"></div>
+    </details>
   </template>
 
   <!-- Pricelist -->
