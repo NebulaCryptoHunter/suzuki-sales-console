@@ -1088,3 +1088,5 @@ body:has(.container:is([data-page="pricelist"],[data-page="kredit"],[data-page="
  .sales-vehicle{right:.21rem;width:43%}
  .sales-hero:has(.sales-vehicle) .sales-hero-copy{max-width:59%}
 }
+
+@media(min-width:541px){.sales-vehicle{max-width:318px}.sales-vehicle figcaption{position:absolute;inset:auto 0 .24rem;margin:0}}
