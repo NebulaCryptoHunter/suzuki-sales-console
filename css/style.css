@@ -768,3 +768,18 @@ body:has(.container[data-page="dashboard"]) .footer{position:static;box-shadow:n
 .developer-logo{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:.11rem .28rem;border-radius:.35rem;background:#0E2035}
 .developer-logo img{display:block;max-width:65px;width:auto;height:27px;object-fit:contain}
 @media(max-width:500px){.footer .developer-logo img{height:22px}}
+
+/* Labeled navigation controls for all menu screens. */
+.header-back,.header-home{align-items:center;justify-content:center;gap:.34rem;min-height:42px;flex:none;padding:.3rem .52rem;border-radius:.52rem}
+.header-back{width:auto;min-width:0;height:auto;font-size:.77rem;font-weight:700;border:1px solid #FFFFFF50}
+.header-back [aria-hidden]{font-size:1rem;line-height:1}
+.header-home{display:inline-flex;background:#FFFFFF19;color:#fff;border:1px solid #FFFFFF50;font-size:.77rem;font-weight:700;cursor:pointer}
+.header-home[hidden]{display:none}
+.header-text{min-width:0}
+.header-back:focus-visible,.header-home:focus-visible{outline:2px solid #C4E6FF;outline-offset:2px}
+@media(max-width:445px){
+ .header:has(.header-home:not([hidden])) .header-icon{display:none}
+ .header:has(.header-home:not([hidden])) .header-title{font-size:clamp(.77rem,3.4vw,.98rem);line-height:1.2;letter-spacing:0}
+ .header:has(.header-home:not([hidden])) .header-subtitle{font-size:.61rem;line-height:1.22}
+ .header-home,.header-back{gap:.23rem;padding:.25rem .37rem;font-size:.68rem;min-height:40px}
+}

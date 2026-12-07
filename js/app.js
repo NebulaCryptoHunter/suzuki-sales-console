@@ -88,6 +88,7 @@ const APP = {
       this.loadState();
       this.state.page = 'dashboard';
       this.state.history = [];
+      this.setupNavigationHistory();
       this.renderPage('dashboard');
       this.updateFooter();
     } catch (err) {
@@ -201,21 +202,48 @@ const APP = {
     };
   },
 
+  setupNavigationHistory() {
+    this.browserNav = false;
+    try {
+      window.history.replaceState({ sscPage: 'dashboard', sscDepth: 0 }, '');
+      this.browserNav = true;
+      window.addEventListener('popstate', event => {
+        const route = event.state;
+        const page = route && Object.hasOwn(PAGE_HEADERS, route.sscPage) ? route.sscPage : 'dashboard';
+        this.state.page = page;
+        if (page === 'kredit') this.state.kreditTab = route?.sscTab === 'paket' ? 'paket' : 'manual';
+        this.renderPage(page);
+        this.saveState();
+      });
+    } catch {}
+  },
+
   navigateTo(page, opts = {}) {
-    if (page === this.state.page) return;
-    if (this.state.page !== 'dashboard' && (!this.state.history.length || this.state.history[this.state.history.length-1] !== this.state.page))
-      this.state.history.push(this.state.page);
+    if (!Object.hasOwn(PAGE_HEADERS, page) || page === this.state.page) return;
+    if (page === 'kredit') this.state.kreditTab = opts.tab === 'paket' ? 'paket' : 'manual';
+    if (this.browserNav) {
+      try {
+        const before = Number(window.history.state?.sscDepth) || 0;
+        window.history.pushState({ sscPage: page, sscDepth: before + 1, sscTab: this.state.kreditTab }, '');
+      } catch { this.browserNav = false; }
+    }
+    if (!this.browserNav) this.state.history.push(this.state.page);
     this.state.page = page;
-    if (page === 'kredit') this.state.kreditTab = opts.tab || 'manual';
     this.renderPage(page);
     this.saveState();
   },
 
   goBack() {
+    if (this.browserNav && Number(window.history.state?.sscDepth) > 0) {
+      window.history.back();
+      return;
+    }
     this.state.page = this.state.history.length ? this.state.history.pop() : 'dashboard';
     this.renderPage(this.state.page);
     this.saveState();
   },
+
+  goHome() { this.navigateTo('dashboard'); },
 
   renderPage(page) {
     const tpl = document.getElementById(`tpl-${page}`);
@@ -229,7 +257,8 @@ const APP = {
     this.dom.headerIcon.textContent = hd.icon;
     this.dom.headerTitle.textContent = hd.title;
     this.dom.headerSubtitle.textContent = hd.subtitle;
-    this.dom.headerBack.style.display = page !== 'dashboard' ? 'block' : 'none';
+    this.dom.headerBack.style.display = page !== 'dashboard' ? 'inline-flex' : 'none';
+    const home = $('header-home'); if (home) home.hidden = page === 'dashboard';
     if (page === 'pricelist') this.initPricelist();
     if (page === 'kredit') this.initKredit();
     if (page === 'stock') this.initStockPage();
@@ -238,6 +267,9 @@ const APP = {
   },
 
   // ---------- HELPERS ----------
+  escapeStockText(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  },
   fRupiah(n) { return n == null || isNaN(n) ? 'Belum tersedia' : 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
   parseRupiahInput(s) { return parseInt(String(s||'').replace(/\D/g,'')) || 0; },
   formatRupiahInput(s) { return this.parseRupiahInput(s).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); },
@@ -569,7 +601,13 @@ const APP = {
       this.initPaketTab();
     }
   },
-  switchKreditTab(tab) { this.state.kreditTab = tab; this.initKredit(); },
+  switchKreditTab(tab) {
+    this.state.kreditTab = tab;
+    if (this.browserNav && window.history.state?.sscPage === 'kredit') {
+      try { window.history.replaceState({ ...window.history.state, sscTab: tab }, ''); } catch {}
+    }
+    this.initKredit();
+  },
   initPaketTab() {
     const c = $('kredit-cat-paket'); if (c) { c.innerHTML = '<option value="">-- Pilih Kategori --</option>'; for (const k in CATEGORIES_MAP) c.innerHTML += `<option value="${k}">${k}</option>`; }
     const m = $('kredit-model-paket'); if (m) { m.innerHTML = '<option value="">-- Pilih Model --</option>'; m.disabled = true; }
@@ -825,12 +863,24 @@ const APP = {
         const seenRangka = new Set(), seenMesin = new Set();
         let errorCount = 0, duplikat = 0;
         const errorDetails = [];
-        const failedRows = [];
 
         for (let i = startRow; i < rows.length; i++) {
           const row = rows[i];
           if (!row || row.every(c => !String(c || '').trim())) continue;   // ✅ perbaikan baris kosong
           if (String(row[0] || '').toUpperCase().includes('TOTAL')) continue;
+
+          // A single date outside vehicle identity columns is sheet metadata,
+          // not an invalid vehicle. All partially filled vehicle rows remain validated.
+          const populated = row.map((value, index) => ({ value, index }))
+            .filter(({value}) => value != null && String(value).trim() !== '');
+          if (populated.length === 1 && populated[0].index > 0
+              && ![col.model, col.type, col.nik, col.noRangka, col.noMesin].includes(populated[0].index)) {
+            const v = populated[0].value;
+            const isDate = v instanceof Date
+              || (typeof v === 'number' && Number.isFinite(v) && v >= 30000 && v <= 80000)
+              || (typeof v === 'string' && /^(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})(?:$|[ T])/.test(v.trim()));
+            if (isDate) continue;
+          }
 
           const modelRaw = String(row[col.model] || '').trim();
           const typeHint = String(row[col.type] || '').trim(); // ✅ perbaikan
@@ -838,7 +888,6 @@ const APP = {
           if (!resolved) {
             errorCount++;
             errorDetails.push(`Baris ${i+1}: Model/Tipe tidak dikenal — Model: "${modelRaw}" | Type: "${typeHint}" | NIK: "${String(row[col.nik] || '').trim()}"`);
-            failedRows.push({ baris: i+1, model: modelRaw, type: typeHint, nik: String(row[col.nik] || '') });
             continue;
           }
 
@@ -893,10 +942,6 @@ const APP = {
           });
         }
 
-        if (failedRows.length > 0) {
-          console.table(failedRows);
-        }
-
         this.setProgressStep(3, 'Import Database');
         this.state.stockUnits = newUnits;
         this.buildStockIndex();
@@ -907,7 +952,7 @@ const APP = {
         this.setProgressStep(4, 'Selesai');
 
         const status = $('upload-status');
-        if (status) status.innerHTML = `✅ <b>${this.state.activeFileName}</b> • ${newUnits.length} Unit`;
+        if (status) status.textContent = `✅ ${this.state.activeFileName} • ${newUnits.length} Unit`;
         this.toast(`${newUnits.length} unit berhasil dimuat.`);
         this.showImportSummary(newUnits.length, errorCount, duplikat, errorDetails);
 
@@ -997,7 +1042,7 @@ const APP = {
       <div class="row"><span>Error Parsing</span><span style="color:#DC2626;">${error}</span></div>
       <div class="row"><span>Duplikat (No Rangka/Mesin)</span><span style="color:#D97706;">${dup}</span></div>
       <div class="row"><span>Waktu Import</span><span>${this.state.importTime}s</span></div>`;
-    if (details.length) h += `<div style="margin-top:0.5rem; color:#DC2626;"><strong>Detail Error:</strong><br>${details.slice(0, 5).map(e => '• ' + e).join('<br>')}</div>`;
+    if (details.length) h += `<div style="margin-top:0.5rem; color:#DC2626;"><strong>Detail Error:</strong><br>${details.slice(0, 5).map(e => '• ' + this.escapeStockText(e)).join('<br>')}</div>`;
     c.innerHTML = h + '</div>';
   },
 

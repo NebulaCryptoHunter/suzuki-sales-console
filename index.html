@@ -8,13 +8,13 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-home2">
+  <link rel="stylesheet" href="css/style.css?v=20261207-nav1">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
   <!-- ========== HEADER ========== -->
   <header class="header" id="main-header">
-    <button class="header-back" id="header-back" onclick="APP.goBack()">←</button>
+    <button class="header-back" id="header-back" type="button" onclick="APP.goBack()"><span aria-hidden="true">←</span><span>Kembali</span></button>
     <div class="header-icon" id="header-icon">🏠</div>
     <div class="sales-brand">
       <img src="/icons/emblem-192.png" width="40" height="40" alt="">
@@ -25,6 +25,7 @@
       <div class="header-title" id="header-title">Suzuki Sales Console</div>
       <div class="header-subtitle" id="header-subtitle">Internal Dealer Application — SIT Semarang</div>
     </div>
+    <button class="header-home" id="header-home" type="button" onclick="APP.goHome()" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M10 21v-6h4v6"/></svg>Beranda</button>
   </header>
 
   <!-- ========== TOAST ========== -->
@@ -273,6 +274,6 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-dec4"></script>
+  <script src="js/app.js?v=20261207-nav1"></script>
 </body>
 </html>
