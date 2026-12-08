@@ -710,7 +710,11 @@ const APP = {
         <div><dt>OTR</dt><dd>${this.fRupiah(pd.otr)}</dd></div>
         <div><dt>Total Diskon</dt><dd>${promo}</dd></div>
         <div class="ssc-quote-nett"><dt>Harga Nett</dt><dd>${this.fRupiah(d?.nett)}</dd></div>
-      </dl>`;
+      </dl>
+      <div class="price-breakdown" style="margin-top:.48rem;padding-top:.27rem;border-top:1px solid #dce5ef" role="group" aria-label="Rincian diskon">
+        ${this.creditLine('Diskon', this.fRupiah(d?.discount))}
+        ${this.creditLine('Cashback wilayah', this.fRupiah(d?.cashback))}
+      </div>`;
   },
   findStockUnits(model, type) {
     if(!model||!type)return [];
