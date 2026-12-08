@@ -269,7 +269,7 @@
       </div>
       <input type="search" id="stock-search" placeholder="Cari model, tipe, warna, atau no rangka" oninput="APP.applyFilters()">
       <button class="btn-outline btn-sm" style="margin-top:0.4rem;" onclick="APP.resetFilters()">↺ Reset Filter</button>
-      <p style="margin-top:0.4rem;font-size:0.75rem;color:#64748B;" id="filter-count"></p>
+      <p style="margin-top:0.4rem;font-size:0.75rem;color:#64748B;" id="filter-count" role="status"></p>
     </div>
     <div id="stock-list" class="hidden"></div>
   </template>
@@ -281,7 +281,7 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261208-price-details"></script>
+  <script src="js/app.js?v=20261208-stock-locations"></script>
   <script defer src="js/vehicle-gallery.js?v=20261207-autoplay"></script>
 </body>
 </html>
