@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261207-auditfix';
+const VERSION = '20261208-leasing-audit';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -50,7 +50,9 @@ function manualCreditPlan(cards, dp, otr) {
   if(dp<min) return {state:'low',min};
   const same=usable.filter(x=>x.c.dp===dp);
   if(same.length) return {state:'exact',min,cards:same};
-  const ref=usable.filter(x=>x.c.dp<dp).reduce((best,x)=>!best||x.c.dp>best.c.dp?x:best,null);
+  const lower=usable.filter(x=>x.c.dp<dp);
+  const estimateBasis=lower.filter(x=>!x.p.exactOnly);
+  const ref=(estimateBasis.length?estimateBasis:lower).reduce((best,x)=>!best||x.c.dp>best.c.dp?x:best,null);
   const p=ref.p;
   const schedule=creditPaymentSchedule(p);
   const canUseMonthly=!!schedule&&!schedule.final;
@@ -157,11 +159,11 @@ const APP = {
   },
 
   async loadAllData() {
-    const [pricelist, packages, sufiSubsidi] = await Promise.all([
-      loadJSON('pricelist.json'), loadJSON('leasing-desember-2026.json'), loadJSON('sufi-potongan-dp.json')
+    const [pricelist, packages, sufiSubsidi, leasingReferences] = await Promise.all([
+      loadJSON('pricelist.json'), loadJSON('leasing-desember-2026.json'), loadJSON('sufi-potongan-dp.json'), loadJSON('referensi-leasing-2026-12.json').catch(()=>[])
     ]);
     if (pricelist.period !== PERIOD || !Array.isArray(packages)) throw new Error('Versi data tidak cocok. Muat ulang halaman.');
-    this.data = { pricelist, packages, sufiSubsidi };
+    this.data = { pricelist, packages, sufiSubsidi, leasingReferences: Array.isArray(leasingReferences)?leasingReferences:[] };
   },
 
   // ---------- BUILD INDEXES ----------
@@ -213,6 +215,15 @@ const APP = {
 
   buildLeasingIndex() {
     this.db.leasingIndex = {};
+    this.db.referenceIndex = {};
+    for (const r of this.data.leasingReferences) {
+      const unit=this.db.priceIndex[r.model+'|'+r.type];
+      if(!unit||unit.otr!==r.otr||!['MUF','SUFI','ADIRA'].includes(r.leasing)||!Number.isSafeInteger(r.tdp)||r.tdp<=0)continue;
+      if(r.leasing==='SUFI'){
+        if(r.tenor!==12||!Array.isArray(r.payments)||r.payments.length!==4||r.payments.some((p,i)=>p?.month!==[3,6,9,12][i]||!Number.isSafeInteger(p.amount)||p.amount<=0))continue;
+      }else if(!(r.leasing==='MUF'?[36,48,60]:[12,24,36,48,60]).includes(r.tenor)||!Number.isSafeInteger(r.angsuran)||r.angsuran<=0)continue;
+      (this.db.referenceIndex[[r.model,r.type,r.tenor].join('|')]??=[]).push(r);
+    }
     for (const p of this.data.packages) {
       const unit = this.db.priceIndex[p.model + '|' + p.type];
       if (!unit || unit.otr !== p.otr || !ALL_LEASINGS.includes(p.leasing)) continue;
@@ -896,6 +907,19 @@ const APP = {
       + '</section>'
     };
   },
+  creditReferencePanel(model,type,tenor,onlyLeasing='') {
+    const entries=(this.db.referenceIndex?.[[model,type,tenor].join('|')]||[]).filter(r=>!onlyLeasing||r.leasing===onlyLeasing);
+    if(!entries.length)return '';
+    const cards=entries.map(r=>{
+      const step=r.leasing==='SUFI', title=step?'SUFI Eazy Flexi · November 2026':r.leasing==='MUF'?'MUF · September 2026':'Adira Nasabah Baru · September 2026';
+      const schedule=step?r.payments.map(p=>this.creditLine('Angsuran bulan ke-'+p.month,this.fRupiah(p.amount))).join('')
+        :this.creditLine('Angsuran per bulan',this.fRupiah(r.angsuran))+this.creditLine('Skema',r.leasing==='MUF'?'ADDB · angsuran pertama terpisah dari TDP':'Tidak dicantumkan dalam tabel');
+      const terms=step?'Empat pembayaran terjadwal, bukan cicilan bulanan. Cek ketersediaan dan syarat promo ke SUFI.'
+        :r.leasing==='MUF'?'Paket lama dengan syarat profil pemohon, masa kerja/usaha, dan kepemilikan rumah. Konfirmasi ketersediaan dan syarat terbaru ke MUF.':'Referensi paket nasabah baru. Konfirmasi status dan skema angsuran ke Adira.';
+      return '<div class="card"><h3>'+title+'</h3>'+this.creditLine('OTR',this.fRupiah(r.otr))+this.creditLine('TDP di tabel',this.fRupiah(r.tdp))+schedule+'<p class="data-note">'+terms+'</p></div>';
+    }).join('');
+    return '<section class="card availability-panel"><h3>Referensi paket leasing</h3><p class="data-note">Angka sesuai brosur. Tidak digabung dengan promo saat ini atau kalkulator DP manual.</p>'+cards+'</section>';
+  },
   showAllLeasingResult() {
     const c = $('kredit-result'); if (!c) return;
     const model = $('kredit-model-paket')?.value, type = $('kredit-type-paket')?.value;
@@ -914,7 +938,8 @@ const APP = {
     $('kredit-sort-options')?.classList.toggle('hidden',cards.length < 2);
     c.innerHTML = `<div class="comparison-heading"><div><span class="quote-kicker">HASIL PERBANDINGAN</span><h2>${model} ${type}</h2></div><span class="quote-chip">${nik==='nik25'?'NIK 25':'NIK 26'}</span></div>`
       + `<div class="quote-grid">${cards.map(x=>x.html).join('')}</div>`
-      + (empty.length ? `<section class="card availability-panel"><h3>Paket belum tersedia</h3>${empty.join('')}</section>` : '');
+      + this.creditReferencePanel(model,type,tenor)
+      + (empty.length ? `<section class="card availability-panel"><h3>Paket reguler belum tersedia</h3>${empty.join('')}</section>` : '');
   },
   initManualTab() {
     const sel=$('manual-leasing-select'), model=$('manual-model'),type=$('manual-type');
@@ -966,7 +991,7 @@ const APP = {
     box.classList.toggle('hidden',plan.min==null);
     hint.textContent=plan.min==null?'':'Minimum '+this.fRupiah(plan.min)+' dari tabel leasing.';
     const alert=(msg)=>'<p class="manual-dp-summary manual-dp-warning" role="status">'+msg+'</p>';
-    if(!pk.length||plan.state==='no-data'){r.innerHTML=alert('Paket tipe dan tenor ini belum tersedia.');return;}
+    if(!pk.length||plan.state==='no-data'){const refs=this.creditReferencePanel(model,type,t,leasing);r.innerHTML=refs||alert('Paket tipe dan tenor ini belum tersedia.');return;}
     if(plan.state==='empty'){r.innerHTML='';return;}
     if(plan.state==='invalid'){r.innerHTML=alert('DP Bayar harus di bawah harga OTR.');return;}
     if(plan.state==='low'){r.innerHTML=alert('DP Bayar kurang '+this.fRupiah(plan.min-dp)+' dari minimum.');return;}
