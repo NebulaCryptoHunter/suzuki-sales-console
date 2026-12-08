@@ -706,12 +706,11 @@ const APP = {
     c.innerHTML = `<div class="quote-intro"><span class="quote-kicker">PLAT H &amp; K</span><span class="quote-chip">${nik}</span></div>
       <h2 class="quote-title">${model} ${type}</h2>
       ${current?'':'<p class="data-note">Masa pricelist berakhir. OTR hanya referensi; harga nett menunggu data baru.</p>'}
-      <div class="nett-hero"><span>Harga Nett</span><strong>${this.fRupiah(d?.nett)}</strong></div>
-      <div class="price-breakdown">`
-      + this.creditLine('Harga OTR', this.fRupiah(pd.otr))
-      + this.creditLine('Diskon', this.fRupiah(d?.discount))
-      + this.creditLine('Cashback wilayah', this.fRupiah(d?.cashback))
-      + `<div class="price-breakdown-total">${this.creditLine('Total diskon', promo)}</div></div>`;
+      <dl class="ssc-quote-totals">
+        <div><dt>OTR</dt><dd>${this.fRupiah(pd.otr)}</dd></div>
+        <div><dt>Total Diskon</dt><dd>${promo}</dd></div>
+        <div class="ssc-quote-nett"><dt>Harga Nett</dt><dd>${this.fRupiah(d?.nett)}</dd></div>
+      </dl>`;
   },
   findStockUnits(model, type) {
     if(!model||!type)return [];
@@ -721,31 +720,37 @@ const APP = {
   showStockSummary() {
     const model = $('model-select')?.value, type = $('type-select')?.value;
     if (!model || !type) return;
-    const units = this.findStockUnits(model, type);
+    const selectedYear = this.state.selectedNIK === 'nik25' ? '25' : '26';
+    const units = this.findStockUnits(model, type).filter(u => u.nikGroup === selectedYear);
     const c = $('stock-summary-pricelist'); if (!c) return;
     if (!this.state.stockDate) { c.innerHTML = '<p class="data-note">Stok belum tersedia. Unggah daftar stok untuk mengecek.</p>'; return; }
     if (!units.length) {
-      c.innerHTML = '<div style="margin-top:0.5rem;padding:0.7rem;background:#F1F5F9;border-radius:10px;text-align:center;color:#64748B;">Tipe ini tidak ditemukan persis di file stok</div>';
+      c.innerHTML = '<p class="data-note">Tipe dan NIK ini tidak tercatat di file stok.</p>';
       return;
     }
-    const wm = Object.create(null);
-    const totals = {ready:0,display:0};
+    const colors = new Map();
+    let ready = 0;
     units.forEach(u => {
-      const w = this.getColorName(u.warna) || u.warna || 'Lainnya';
-      if (!wm[w]) wm[w] = { nik25: 0, nik26: 0, total: 0, ready: 0, display: 0, allocated: 0, unknown: 0 };
-      if (u.nikGroup === '25') wm[w].nik25++; else if (u.nikGroup === '26') wm[w].nik26++;
-      wm[w].total++;
-      const status=this.stockAvailability(u);
-      if(status.ready){wm[w].ready++;totals.ready++;}
-      if(status.key==='display'){wm[w].display++;totals.display++;}
-      else if(!status.ready)wm[w][status.key]++;
+      const color = this.getColorName(u.warna) || u.warna || 'Lainnya';
+      if (!colors.has(color)) colors.set(color, {ready:0, display:new Map(), allocated:0, unknown:0});
+      const row = colors.get(color), status = this.stockAvailability(u);
+      if (status.ready) { row.ready++; ready++; }
+      if (status.key === 'display') {
+        const location = u.displayLocation || 'Lokasi belum tercatat';
+        row.display.set(location, (row.display.get(location) || 0) + 1);
+      } else if (!status.ready) row[status.key]++;
     });
-    let h = `<div style="margin-top:0.5rem;padding:0.7rem;background:#F8FAFC;border-radius:10px;"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span class="badge badge-ready">${totals.ready} Ready</span><span>${units.length} unit tercatat${totals.display?` · termasuk ${totals.display} display`:''}</span></div>`;
-    for (const [w, d] of Object.entries(wm)) {
-      const cls = this.getColorClass(w);
-      h += `<div style="display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0;font-size:0.8rem;border-bottom:1px solid #F1F5F9;"><span class="color-dot ${cls}"></span> <strong>${this.escapeStockText(w)}</strong> (${d.total}) ${d.ready?`<span class="badge badge-ready">${d.ready} Ready</span>`:''} ${d.display?`<span class="badge badge-stock-display">${d.display} display (termasuk Ready)</span>`:''} ${d.allocated?`<span class="badge badge-stock-allocated">${d.allocated} terpesan / ditahan</span>`:''} ${d.unknown?`<span class="badge badge-stock-listed">${d.unknown} status belum diketahui</span>`:''} ${d.nik25?`<span class="badge badge-nik25">NIK 25 · ${d.nik25}</span>`:''} ${d.nik26?`<span class="badge badge-nik26">NIK 26 · ${d.nik26}</span>`:''}</div>`;
-    }
-    c.innerHTML = h + '</div>';
+    const esc = value => this.escapeStockText(value);
+    const badge = (kind, label) => `<span class="ssc-stock-pill ssc-stock-${kind}">${esc(label)}</span>`;
+    const rows = [...colors].map(([color, row]) => {
+      const places = [...row.display].sort(([a],[b]) => a.localeCompare(b, 'id'));
+      const display = places.map(([place, count]) => badge('display', `${count} Display${place === 'Lokasi belum tercatat' ? ' · lokasi belum tercatat' : ' '+place}`)).join('');
+      return `<li class="ssc-stock-row"><span class="ssc-stock-color"><i class="color-dot ${this.getColorClass(color)}" aria-hidden="true"></i>${esc(color)}</span>
+        <span class="ssc-stock-tags">${row.ready ? badge('ready', `${row.ready} Ready`) : ''}${display}${row.allocated ? badge('held', `${row.allocated} Terpesan / ditahan`) : ''}${row.unknown ? badge('held', `${row.unknown} Belum diketahui`) : ''}</span></li>`;
+    }).join('');
+    c.innerHTML = `<section class="ssc-price-stock" aria-label="Stok per warna">
+      <div class="ssc-stock-heading"><h3>Stok per Warna</h3>${badge('ready', `${ready} Ready`)}</div>
+      <ul class="ssc-stock-rows">${rows}</ul></section>`;
   },
   goToKreditFromPricelist() {
     if (!this.state.selectedPrice) return;
