@@ -513,7 +513,7 @@ const APP = {
   stockAvailability(u) {
     switch (u?.stockState) {
       case 'ready': return {key:'ready',ready:true,label:'Ready',className:'badge-ready'};
-      case 'display': return {key:'display',ready:true,label:'Ready · Display'+(u.displayLocation?' '+u.displayLocation:''),className:'badge-stock-display'};
+      case 'display': return {key:'display',ready:true,label:u.displayLocation?'Display '+u.displayLocation:'Display · lokasi belum tercatat',className:'badge-stock-display'};
       case 'allocated': return {key:'allocated',ready:false,label:'Terpesan / ditahan',className:'badge-stock-allocated'};
       default: return {key:'unknown',ready:false,label:'Status belum diketahui',className:'badge-stock-listed'};
     }
@@ -1385,7 +1385,18 @@ const APP = {
     if(fType)filtered=filtered.filter(u=>u.normalizedType===this.normalizeType(fType));
     if (fColor) filtered = filtered.filter(u => this.getColorName(u.warna) === fColor);
     if (search) filtered = filtered.filter(u => u.searchKey && u.searchKey.includes(search));
-    const count = $('filter-count'); if (count) count.textContent = `${filtered.length} unit ditemukan · ${filtered.filter(u=>this.stockAvailability(u).ready).length} Ready (termasuk display)`;
+    const count = $('filter-count');
+    if (count) {
+      let ready = 0;
+      const displays = new Map();
+      for (const unit of filtered) {
+        const status = this.stockAvailability(unit);
+        if (status.ready) ready++;
+        if (status.key === 'display') displays.set(status.label, (displays.get(status.label) || 0) + 1);
+      }
+      const labels = [...displays].sort(([a],[b]) => a.localeCompare(b, 'id')).map(([label,n]) => `${n} ${label}`);
+      count.textContent = [`${filtered.length} unit ditemukan`, `${ready} Ready`, ...labels].join(' · ');
+    }
     const list = $('stock-list'); if (!list) return;
     list.classList.remove('hidden');
     if (!filtered.length) { list.innerHTML = '<div class="card">Tidak ada unit.</div>'; return; }
@@ -1396,8 +1407,8 @@ const APP = {
           <span style="font-size:1.4rem;">🚗</span>
           <div style="flex:1;"><strong>${esc(u.model)}</strong><div style="font-size:0.8rem;color:#334155;">${esc(u.type)}</div>
           <div style="font-size:0.7rem;color:#64748B;"><span class="color-dot ${this.getColorClass(u.warna)}"></span> ${esc(this.getColorName(u.warna)||u.warna)} ${u.nikGroup!=='unknown'?`<span class="badge badge-nik${u.nikGroup}">NIK ${u.nikGroup}</span>`:''}</div>
-          <div style="font-size:0.65rem;color:#94A3B8;">📍 ${esc(u.gd||'-')}</div></div>
-          <span class="badge ${status.className}">${status.label}</span>${fav?' <span class="fav-star">⭐</span>':''}
+          <div style="font-size:0.68rem;color:#475569;">${u.gd ? `Gudang ${esc(u.gd)}` : ''}</div></div>
+          <span class="badge ${status.className}">${esc(status.label)}</span>${fav?' <span class="fav-star">⭐</span>':''}
         </div></button>`;
     }).join('');
     this.saveState();
@@ -1410,12 +1421,12 @@ const APP = {
     const status=this.stockAvailability(u);
     const row=(label,value)=>'<p><strong>'+label+':</strong> '+esc(value)+'</p>';
     const copy=(label,value,field)=>'<p><strong>'+label+':</strong> '+esc(value)+' <button type="button" class="btn-sm" onclick="APP.copyStockField('+idx+',\''+field+'\')">Salin</button></p>';
-    let h='<h3 id="stock-modal-title">'+esc(u.model)+'</h3><p><span class="badge '+status.className+'">'+status.label+'</span></p>'
+    let h='<h3 id="stock-modal-title">'+esc(u.model)+'</h3><p><span class="badge '+status.className+'">'+esc(status.label)+'</span></p>'
       +row('Tipe',u.type)+row('Warna',name)+row('NIK',u.nik)
       +'<button type="button" class="btn-sm" onclick="APP.toggleFavoriteFromModal('+idx+')">'+(this.isFavorite(idx)?'★ Hapus Favorit':'☆ Favorit')+'</button>'
       +'<div class="divider"></div>'+row('Gudang',u.gd)+copy('No Rangka',u.noRangka,'noRangka')+copy('No Mesin',u.noMesin,'noMesin')
       +row('No DO',u.noDO)+row('Tanggal DO',u.tanggal)+row('Keterangan',u.keterangan)
-      +'<p class="data-note">Status mengikuti file yang dimuat, bukan nomor DO. Display termasuk Ready. Konfirmasi stok terbaru sebelum menjanjikan unit.</p>'
+      +'<p class="data-note">Status dan lokasi mengikuti file yang dimuat, bukan nomor DO. Konfirmasi stok terbaru sebelum menjanjikan unit.</p>'
       +'<div class="flex-row">'+(idx>0?'<button type="button" class="btn-outline btn-sm" onclick="APP.showStockDetail('+(idx-1)+')">← Sebelumnya</button>':'')
       +(idx<this.state.stockUnits.length-1?'<button type="button" class="btn-outline btn-sm" onclick="APP.showStockDetail('+(idx+1)+')">Berikutnya →</button>':'')+'</div>';
     this.showModal(h);
