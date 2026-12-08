@@ -9,7 +9,7 @@
   <link rel="icon" href="/icons/emblem-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="/icons/emblem-192.png">
   <title>Suzuki Sales Console | Desember 2026</title>
-  <link rel="stylesheet" href="css/style.css?v=20261207-ready">
+  <link rel="stylesheet" href="css/style.css?v=20261208-price-display">
   <link rel="stylesheet" href="/css/footer-contact-v1.css?v=20261207-header">
 </head>
 <body>
@@ -127,19 +127,19 @@
 
   <!-- Pricelist -->
   <template id="tpl-pricelist">
-    <div class="card filter-card accent-blue">
-      <div class="filter-heading sales-page-intro"><span class="quote-kicker">DAFTAR HARGA</span><h2>Pilih kendaraan</h2><p>Lihat harga nett sesuai tipe dan NIK.</p></div>
+    <div class="card filter-card accent-blue ssc-price-picker">
+      <div class="filter-heading sales-page-intro"><h2>Pilih Kendaraan</h2></div>
       <div class="sales-form-grid">
         <div><label for="cat-select">Kategori</label><select id="cat-select" onchange="APP.loadModels()"><option value="">Pilih kategori</option></select></div>
         <div><label for="model-select">Model</label><select id="model-select" onchange="APP.loadTypes()" disabled><option value="">Pilih model</option></select></div>
         <div><label for="type-select">Tipe</label><select id="type-select" onchange="APP.showPriceAndStock()" disabled><option value="">Pilih tipe</option></select></div>
-        <div id="nik-selector" class="hidden"><label for="nik-dropdown">NIK</label><select id="nik-dropdown" onchange="APP.updatePriceDisplay()" disabled></select></div>
+        <div id="nik-selector" class="hidden"><label for="nik-dropdown">NIK</label><select id="nik-dropdown" onchange="APP.updatePriceDisplay(); APP.showStockSummary()" disabled></select></div>
       </div>
     </div>
     <div id="price-display" class="card price-quote hidden">
       <div id="price-content"></div>
-      <div id="stock-summary-pricelist" style="margin-top:0.8rem;"></div>
-      <button class="btn-primary btn-sm price-cta" onclick="APP.goToKreditFromPricelist()">🧮 Simulasi Kredit</button>
+      <div id="stock-summary-pricelist" aria-live="polite"></div>
+      <button type="button" class="btn-primary btn-sm price-cta" onclick="APP.goToKreditFromPricelist()">Simulasi Kredit <span aria-hidden="true">→</span></button>
     </div>
   </template>
 
@@ -281,7 +281,7 @@
 
   <!-- ========== APP JS ========== -->
   <script src="js/install.js?v=20261207-pwa1"></script>
-  <script src="js/app.js?v=20261207-ready"></script>
+  <script src="js/app.js?v=20261208-price-display"></script>
   <script defer src="js/vehicle-gallery.js?v=20261207-autoplay"></script>
 </body>
 </html>
