@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261208-leasing-audit';
+const VERSION = '20261208-reference-dp';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -907,18 +907,22 @@ const APP = {
       + '</section>'
     };
   },
-  creditReferencePanel(model,type,tenor,onlyLeasing='') {
+  creditReferencePanel(model,type,tenor,onlyLeasing='',nik) {
     const entries=(this.db.referenceIndex?.[[model,type,tenor].join('|')]||[]).filter(r=>!onlyLeasing||r.leasing===onlyLeasing);
     if(!entries.length)return '';
+    const pd=this.db.priceIndex?.[model+'|'+type];
+    const dealerDiscount=this.promoActive()&&/^nik(?:25|26)$/.test(nik||'')?pd?.[nik]?.total_discount:null;
     const cards=entries.map(r=>{
+      const canEstimate=pd?.otr===r.otr&&Number.isSafeInteger(r.tdp)&&Number.isSafeInteger(dealerDiscount)&&dealerDiscount>=0&&dealerDiscount<r.tdp;
+      const dpBayar=canEstimate?r.tdp-dealerDiscount:null;
       const step=r.leasing==='SUFI', title=step?'SUFI Eazy Flexi · November 2026':r.leasing==='MUF'?'MUF · September 2026':'Adira Nasabah Baru · September 2026';
       const schedule=step?r.payments.map(p=>this.creditLine('Angsuran bulan ke-'+p.month,this.fRupiah(p.amount))).join('')
         :this.creditLine('Angsuran per bulan',this.fRupiah(r.angsuran))+this.creditLine('Skema',r.leasing==='MUF'?'ADDB · angsuran pertama terpisah dari TDP':'Tidak dicantumkan dalam tabel');
       const terms=step?'Empat pembayaran terjadwal, bukan cicilan bulanan. Cek ketersediaan dan syarat promo ke SUFI.'
         :r.leasing==='MUF'?'Paket lama dengan syarat profil pemohon, masa kerja/usaha, dan kepemilikan rumah. Konfirmasi ketersediaan dan syarat terbaru ke MUF.':'Referensi paket nasabah baru. Konfirmasi status dan skema angsuran ke Adira.';
-      return '<div class="card"><h3>'+title+'</h3>'+this.creditLine('OTR',this.fRupiah(r.otr))+this.creditLine('TDP di tabel',this.fRupiah(r.tdp))+schedule+'<p class="data-note">'+terms+'</p></div>';
+      return '<div class="card"><h3>'+title+'</h3>'+this.creditLine('OTR',this.fRupiah(r.otr))+this.creditLine('TDP di tabel',this.fRupiah(r.tdp))+(canEstimate?this.creditLine('Total diskon dealer',this.fRupiah(dealerDiscount)):'')+this.creditLine('DP Bayar',canEstimate?this.fRupiah(dpBayar)+' (estimasi)':'Belum tersedia','dp')+schedule+'<p class="data-note">'+terms+'</p></div>';
     }).join('');
-    return '<section class="card availability-panel"><h3>Referensi paket leasing</h3><p class="data-note">Angka sesuai brosur. Tidak digabung dengan promo saat ini atau kalkulator DP manual.</p>'+cards+'</section>';
+    return '<section class="card availability-panel"><h3>Referensi paket leasing</h3><p class="data-note">TDP dan angsuran dari brosur. Jika OTR cocok, estimasi DP Bayar = TDP dikurangi total diskon dealer untuk NIK yang dipilih. Paket ini belum dikonfirmasi untuk periode sekarang dan tidak dipakai di kalkulator DP manual.</p>'+cards+'</section>';
   },
   showAllLeasingResult() {
     const c = $('kredit-result'); if (!c) return;
@@ -938,7 +942,7 @@ const APP = {
     $('kredit-sort-options')?.classList.toggle('hidden',cards.length < 2);
     c.innerHTML = `<div class="comparison-heading"><div><span class="quote-kicker">HASIL PERBANDINGAN</span><h2>${model} ${type}</h2></div><span class="quote-chip">${nik==='nik25'?'NIK 25':'NIK 26'}</span></div>`
       + `<div class="quote-grid">${cards.map(x=>x.html).join('')}</div>`
-      + this.creditReferencePanel(model,type,tenor)
+      + this.creditReferencePanel(model,type,tenor,'',nik)
       + (empty.length ? `<section class="card availability-panel"><h3>Paket reguler belum tersedia</h3>${empty.join('')}</section>` : '');
   },
   initManualTab() {
@@ -991,7 +995,7 @@ const APP = {
     box.classList.toggle('hidden',plan.min==null);
     hint.textContent=plan.min==null?'':'Minimum '+this.fRupiah(plan.min)+' dari tabel leasing.';
     const alert=(msg)=>'<p class="manual-dp-summary manual-dp-warning" role="status">'+msg+'</p>';
-    if(!pk.length||plan.state==='no-data'){const refs=this.creditReferencePanel(model,type,t,leasing);r.innerHTML=refs||alert('Paket tipe dan tenor ini belum tersedia.');return;}
+    if(!pk.length||plan.state==='no-data'){const refs=this.creditReferencePanel(model,type,t,leasing,nik);r.innerHTML=refs||alert('Paket tipe dan tenor ini belum tersedia.');return;}
     if(plan.state==='empty'){r.innerHTML='';return;}
     if(plan.state==='invalid'){r.innerHTML=alert('DP Bayar harus di bawah harga OTR.');return;}
     if(plan.state==='low'){r.innerHTML=alert('DP Bayar kurang '+this.fRupiah(plan.min-dp)+' dari minimum.');return;}
