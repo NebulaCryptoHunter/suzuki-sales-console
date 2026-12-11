@@ -6,7 +6,7 @@
 
 // ========== CONFIG ==========
 const DATA_BASE = 'data/';
-const VERSION = '20261208-reference-dp';
+const VERSION = '20261211-load-retry';
 const PERIOD = '5–31 Desember 2026';
 const ALL_LEASINGS = ['ADIRA','MUF','SUFI','BRI','BCA','BNI','MANDIRI'];
 const CATEGORIES_MAP = {
@@ -95,10 +95,28 @@ const PAGE_HEADERS = {
 // ========== UTILITY ==========
 const $ = id => document.getElementById(id);
 
-async function loadJSON(filename) {
-  const res = await fetch(`${DATA_BASE}${filename}?v=${VERSION}`);
-  if (!res.ok) throw new Error(`Gagal memuat ${filename}`);
-  return res.json();
+async function loadJSON(filename, validate=()=>true) {
+  const url = new URL(DATA_BASE + filename, location.origin + '/');
+  url.searchParams.set('v', VERSION);
+  for (let attempt=0; attempt<2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      if (attempt) url.searchParams.set('retry', Date.now().toString(36));
+      const res = await fetch(url.href, {
+        cache: attempt ? 'no-store' : 'no-cache',
+        signal: controller.signal
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!validate(data)) throw new Error('Format data tidak cocok');
+      return data;
+    } catch (error) {
+      if (attempt) throw new Error(`Gagal memuat ${filename}`, {cause:error});
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }
 
 // ========== APP ==========
@@ -150,19 +168,24 @@ const APP = {
       this.renderPage('dashboard');
       this.updateFooter();
     } catch (err) {
-      document.body.innerHTML = `<div style="padding:2rem;text-align:center;color:#DC2626;">
-        <h2>❌ Gagal Memuat Data</h2>
-        <p>${err.message}</p>
-        <p>Pastikan file JSON tersedia di folder /data/</p>
-      </div>`;
+      console.warn('Sales Console belum siap.', err);
+      document.body.innerHTML = `<main role="alert" style="max-width:28rem;margin:6rem auto;padding:1.5rem;text-align:center;color:#102744;">
+        <h1 style="font-size:1.4rem;">Data belum berhasil dimuat</h1>
+        <p>Periksa koneksi, lalu coba lagi. Harga dan simulasi ditahan agar angkanya tidak keliru.</p>
+        <button id="retryBoot" type="button" style="min-height:44px;padding:.65rem 1.1rem;border:0;border-radius:.6rem;background:#07539a;color:white;font:inherit;font-weight:700;">Muat ulang</button>
+      </main>`;
+      $('retryBoot').addEventListener('click', () => location.reload());
     }
   },
 
   async loadAllData() {
     const [pricelist, packages, sufiSubsidi, leasingReferences] = await Promise.all([
-      loadJSON('pricelist.json'), loadJSON('leasing-desember-2026.json'), loadJSON('sufi-potongan-dp.json'), loadJSON('referensi-leasing-2026-12.json').catch(()=>[])
+      loadJSON('pricelist.json', d=>d?.period===PERIOD && Array.isArray(d.regular) && Array.isArray(d.ltd)),
+      loadJSON('leasing-desember-2026.json', Array.isArray),
+      loadJSON('sufi-potongan-dp.json', d=>d && typeof d==='object' && !Array.isArray(d)
+        && Object.keys(d).length>0 && Object.values(d).every(v=>Number.isSafeInteger(v)&&v>=0)),
+      loadJSON('referensi-leasing-2026-12.json', Array.isArray).catch(()=>[])
     ]);
-    if (pricelist.period !== PERIOD || !Array.isArray(packages)) throw new Error('Versi data tidak cocok. Muat ulang halaman.');
     this.data = { pricelist, packages, sufiSubsidi, leasingReferences: Array.isArray(leasingReferences)?leasingReferences:[] };
   },
 
